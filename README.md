@@ -15,9 +15,10 @@ A calm, local-first, multi-year personal planner designed for GitHub Pages and s
 - **Today:** A top priority, to-dos, habits, a note, mood and water for each day. Use the arrows to look back or plan ahead.
 - **The garden:** Your priority, to-dos and habits make flowers bloom as you finish them. Finish everything and the day is a **full bloom**, which adds a small flower to the hill for the rest of that month.
 - **Garden light:** The scene and colors follow the time of day, or pick Dawn, Day, Sunset or Night yourself.
+- **Calendar:** Switch between **Month** and **Year**. In Month, pick a day to see or add its to-dos, and add important dates like birthdays, once or every year. Year shows all twelve months with your full blooms, active days and goals reached.
 - **Goals:** Goals for each year, broken into small steps, plus your **Word of the year**.
 - **Habits:** Tick off the last 7 days, choose which days a habit repeats on, and see this month's count. Removing a habit keeps its history on earlier days.
-- **Setup:** Your name, backup and restore.
+- **Setup:** Your name, which day the week starts on, and backups.
 
 ### Multiple years
 
@@ -40,7 +41,9 @@ annual-planner/
 ├── index.html      # Complete app (UI, styles, JS, local storage + backup safety net)
 ├── manifest.json   # PWA metadata ("Annual Planner")
 ├── sw.js           # Loads the latest version online, saved copy offline
-├── icon.png        # 512×512 PNG Dock / Home Screen icon
+├── icon.svg        # Source drawing for the two icons below
+├── icon.png        # Icon with rounded corners (Windows, browser tabs)
+├── icon-full.png   # Full-square icon (Mac Dock, phones round it themselves)
 ├── fonts/          # Fraunces and Manrope, with their SIL Open Font Licenses
 ├── README.md       # This guide
 └── .nojekyll       # Prevents Jekyll processing on GitHub Pages

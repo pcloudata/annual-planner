@@ -7,7 +7,7 @@
 
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./icon.png" />
-  <link rel="apple-touch-icon" href="./icon.png" />
+  <link rel="apple-touch-icon" href="./icon-full.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Annual Planner" />
   <meta name="theme-color" content="#f5e6e8" />
@@ -40,7 +40,7 @@
       --card: rgba(255, 255, 255, 0.76); --card-border: rgba(255, 255, 255, 0.9);
       --field: #ffffff; --line: rgba(31, 36, 33, 0.14); --control: #7d8781;
       --text: #1f2421; --muted: #56605a;
-      --accent: #9f4359; --on-accent: #ffffff; --leaf: #4d7f60;
+      --accent: #9f4359; --on-accent: #ffffff; --leaf: #4d7f60; --leaf-soft: rgba(77, 127, 96, 0.26);
       --hero-text: #28211f; --hero-chip: rgba(255, 255, 255, 0.72);
       --sky-1: #c4e2ec; --sky-2: #f9ebea; --sun: #fff6d8; --cloud: #ffffff;
       --hill-1: #c3dccb; --hill-2: #a5cbb0; --ground: #83b391; --stem: #3f7350;
@@ -60,7 +60,7 @@
       --card: rgba(255, 255, 255, 0.07); --card-border: rgba(255, 255, 255, 0.1);
       --field: #26312f; --line: rgba(255, 255, 255, 0.16); --control: #8f9b95;
       --text: #f3eeea; --muted: #b5bfb8;
-      --accent: #f0a9b8; --on-accent: #2a1a1f; --leaf: #8fc4a1;
+      --accent: #f0a9b8; --on-accent: #2a1a1f; --leaf: #8fc4a1; --leaf-soft: rgba(143, 196, 161, 0.28);
       --hero-text: #f7f1ec; --hero-chip: rgba(20, 26, 36, 0.62);
       --sky-1: #1b2541; --sky-2: #55496b; --sun: #f6efd9; --cloud: #4b4f70;
       --hill-1: #3f4a68; --hill-2: #30504f; --ground: #25433b; --stem: #6fa583;
@@ -207,6 +207,52 @@
     details summary { cursor: pointer; font-size: 0.88rem; font-weight: 600; color: var(--muted); }
     details .days { margin-top: 10px; }
 
+    /* Calendar */
+    .month-nav { display: flex; align-items: center; gap: 6px; }
+    .month-nav button { min-width: 42px; }
+    .month-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+    .month-grid .dow { text-align: center; font-size: 0.78rem; font-weight: 600; color: var(--muted); }
+    .cell {
+      display: flex; flex-direction: column; align-items: stretch; gap: 3px; min-height: 84px;
+      padding: 7px 8px; text-align: left; font-size: 0.74rem; font-weight: 600; line-height: 1.25; overflow: hidden;
+    }
+    .cell-top { display: flex; align-items: center; justify-content: space-between; font-size: 0.92rem; min-height: 18px; }
+    .cell.today .cell-top b { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+    .cell[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); }
+    .cell-event { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--accent); }
+    .mark { flex: none; display: inline-block; width: 11px; height: 11px; border-radius: 50%; }
+    .mark.some { background: var(--leaf); }
+    .mark.planned { border: 2px solid var(--leaf); }
+    .mark.date { width: 14px; height: 5px; border-radius: 3px; background: var(--accent); }
+    .mark.full { width: 17px; height: 17px; color: var(--accent); line-height: 0; }
+    .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.84rem; color: var(--muted); }
+    .legend span { display: inline-flex; align-items: center; gap: 7px; }
+    /* The year view marks days with filled squares instead of icons */
+    .squares .mark:not(.date) { width: 16px; height: 16px; border-radius: 5px; }
+    .squares .some { background: var(--leaf-soft); }
+    .squares .full { background: var(--accent); }
+    .squares .full svg { display: none; }
+    .date-form { display: grid; gap: 10px; }
+    .date-form input[type="date"] { flex: 1; min-width: 0; }
+    .months { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+    .months h2 { margin-bottom: 10px; }
+    .months h2 button { font: inherit; border: 0; background: transparent; padding: 0; }
+    .months h2 button:hover { text-decoration: underline; }
+    .mini { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+    .mini button {
+      position: relative; aspect-ratio: 1; padding: 0; border: 1.5px solid transparent; border-radius: 8px;
+      background: transparent; font-size: 0.74rem; font-weight: 600; color: var(--muted);
+    }
+    .mini .planned { border-color: var(--leaf); }
+    .mini .some { background: var(--leaf-soft); color: var(--text); }
+    .mini .full { background: var(--accent); color: var(--on-accent); }
+    .mini .today { outline: 2px solid var(--text); outline-offset: -1px; }
+    .mini .has-date::after {
+      content: ''; position: absolute; left: 28%; right: 28%; bottom: 2px; height: 2.5px;
+      border-radius: 2px; background: var(--accent);
+    }
+    .mini .full.has-date::after { background: var(--on-accent); }
+
     dialog {
       width: min(480px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto;
       border: 0; border-radius: 24px; padding: 26px; color: var(--text);
@@ -229,7 +275,12 @@
         padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
         background: var(--bg-2); border-top: 1px solid var(--line);
       }
-      .nav button { flex: 1; padding: 6px 4px; }
+      .nav button { flex: 1; min-width: 0; padding: 6px 0; font-size: 0.7rem; }
+      .month-grid { gap: 4px; }
+      .cell { min-height: 58px; padding: 6px 4px; align-items: center; }
+      .cell-top { flex-direction: column; gap: 3px; }
+      .cell-event { width: 14px; height: 5px; flex: none; border-radius: 3px; background: var(--accent); color: transparent; }
+      .cell-event + .cell-event { display: none; }
       .app { margin-left: 0; padding: 12px 12px 110px; }
       .columns { grid-template-columns: minmax(0, 1fr); }
       .hero { padding: 16px; border-radius: 22px; min-height: 440px; }
@@ -362,6 +413,12 @@
     const addDays = (key, n) => { const d = parseKey(key); d.setDate(d.getDate() + n); return dateKey(d); };
     const weekday = (key) => parseKey(key).getDay();
     const currentYear = () => String(new Date().getFullYear());
+    const formatKey = (key, options) => parseKey(key).toLocaleDateString(undefined, options);
+    const LONG_DATE = { weekday: 'long', month: 'long', day: 'numeric' };
+    const daysInMonth = (month) => { const [y, m] = month.split('-').map(Number); return new Date(y, m, 0).getDate(); };
+    const monthKeys = (month) =>
+      Array.from({ length: daysInMonth(month) }, (_, i) => `${month}-${String(i + 1).padStart(2, '0')}`);
+    const addMonths = (month, n) => { const d = parseKey(`${month}-01`); d.setMonth(d.getMonth() + n); return dateKey(d).slice(0, 7); };
 
     // ---------- State ----------
     const emptyYearBucket = () => ({ word: '', goals: [] });
@@ -370,9 +427,10 @@
     const defaultState = () => ({
       activeYear: currentYear(),
       profile: { name: '', onboarded: false },
-      settings: { light: 'auto' },
+      settings: { light: 'auto', weekStart: 0 }, // weekStart: 0 Sunday, 1 Monday
       years: { [currentYear()]: emptyYearBucket() },
       habits: [],
+      events: [], // important dates: { id, title, date, yearly }
       dailyLogs: {}, // keyed by YYYY-MM-DD so entries work across every year
       visionBoard: [],
       meta: { lastBackupAt: null, snoozedUntil: null }
@@ -434,6 +492,7 @@
       profile.name = asText(profile.name);
       const settings = { ...base.settings, ...(isPlainObject(raw.settings) ? raw.settings : {}) };
       if (!LIGHTS.includes(settings.light)) settings.light = 'auto';
+      settings.weekStart = settings.weekStart === 1 ? 1 : 0;
       const activeYear = isYearKey(raw.activeYear) ? String(raw.activeYear) : currentYear();
       return ensureYear({
         ...base,
@@ -444,6 +503,9 @@
         years,
         dailyLogs,
         habits: objectsIn(raw.habits).map(normalizeHabit),
+        events: objectsIn(raw.events).filter((e) => isDateKey(e.date)).map((e) => ({
+          ...e, id: withId(e), title: asText(e.title, 'Untitled date'), yearly: e.yearly === true
+        })),
         visionBoard: Array.isArray(raw.visionBoard) ? raw.visionBoard : [],
         meta: { ...base.meta, ...(isPlainObject(raw.meta) ? raw.meta : {}) }
       }, activeYear);
@@ -530,6 +592,28 @@
     const fullDays = (prefix) => Object.keys(state.dailyLogs)
       .filter((k) => k.startsWith(prefix) && k <= dateKey() && dayProgress(k).full).length;
 
+    // Yearly dates repeat from their first year on; Feb 29 falls back to Feb 28 in other years.
+    function eventsOn(key) {
+      const isLeapYear = daysInMonth(`${key.slice(0, 4)}-02`) === 29;
+      return state.events.filter((e) => {
+        if (e.date === key) return true;
+        if (!e.yearly || key < e.date) return false;
+        const day = e.date.slice(5) === '02-29' && !isLeapYear ? '02-28' : e.date.slice(5);
+        return key.slice(5) === day;
+      });
+    }
+
+    // How a day looks on the calendar: 'full', 'some', 'planned' or ''.
+    function dayMark(key) {
+      const log = state.dailyLogs[key];
+      if (!log) return '';
+      const { done, full } = dayProgress(key);
+      if (full && key <= dateKey()) return 'full';
+      if (done) return 'some';
+      return key >= dateKey() && (log.todos.length || log.priority.text.trim()) ? 'planned' : '';
+    }
+    const MARK_LABELS = { full: 'Full bloom', some: 'Some done', planned: 'Planned' };
+
     // ---------- Backup ----------
     async function requestPersistentStorage() {
       if (navigator.storage && typeof navigator.storage.persist === 'function') {
@@ -539,7 +623,7 @@
 
     function hasMeaningfulUserData(s) {
       const hasGoals = Object.values(s.years).some((y) => y.goals.length > 0);
-      return hasGoals || s.habits.length > 0 || Object.keys(s.dailyLogs).length > 0 || s.visionBoard.length > 0;
+      return hasGoals || s.habits.length > 0 || s.events.length > 0 || Object.keys(s.dailyLogs).length > 0 || s.visionBoard.length > 0;
     }
 
     function getBackupReminderState(s, now = new Date()) {
@@ -617,6 +701,8 @@
       today: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/>',
       goals: '<path d="M12 21v-9M12 12C12 7 8 5 4 5c0 5 3 7 8 7ZM12 14c0-4 3-6 8-6 0 4-3 6-8 6Z"/>',
       habits: '<path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6"/>',
+      calendar: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/>',
+      bloom: '<g fill="currentColor" stroke="none"><circle cx="12" cy="6.5" r="4.6"/><circle cx="17.3" cy="10.3" r="4.6"/><circle cx="15.3" cy="16.5" r="4.6"/><circle cx="8.7" cy="16.5" r="4.6"/><circle cx="6.7" cy="10.3" r="4.6"/></g><circle cx="12" cy="12" r="2.6" fill="#f7cf72" stroke="none"/>',
       setup: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
       close: '<path d="M6 6l12 12M18 6 6 18"/>',
       glass: '<path class="fill" d="M6.5 9h11L16 20H8Z" stroke="none"/><path d="M5 4h14l-2 17H7Z"/>'
@@ -756,9 +842,12 @@
     let view = 'today';
     let lastToday = dateKey();
     let viewDate = lastToday;
+    let calendarDay = lastToday; // the day selected on Calendar; its month or year is the one shown
+    let calendarMode = 'month'; // 'month' or 'year'
 
     const VIEWS = {
       today: { label: 'Today', draw: drawToday },
+      calendar: { label: 'Calendar', draw: () => (calendarMode === 'year' ? drawYear() : drawMonth()) },
       goals: { label: 'Goals', draw: drawGoals },
       habits: { label: 'Habits', draw: drawHabits },
       setup: { label: 'Setup', draw: drawSetup }
@@ -771,8 +860,31 @@
       update((s) => { ensureYear(s, year).years[year].word = word; }, { redraw: false });
     }
 
+    // The to-do list for one day, used on Today and Calendar.
+    function todoList(key) {
+      const removeTodo = (id) => updateLog(key, (l) => { l.todos = l.todos.filter((x) => x.id !== id); });
+      return [
+        logFor(key).todos.map((t) => h('div', { class: `row item ${t.done ? 'done' : ''}` },
+          h('input', {
+            id: `todo-${t.id}`, type: 'checkbox', checked: t.done, 'aria-label': `Done: ${t.text}`,
+            onchange: (e) => updateLog(key, (l) => { l.todos.find((x) => x.id === t.id).done = e.target.checked; })
+          }),
+          editableText({
+            id: `todo-text-${t.id}`, label: 'To-do', value: t.text,
+            onsave: (text) => updateLog(key, (l) => { l.todos.find((x) => x.id === t.id).text = text; }, { redraw: false }),
+            onempty: () => removeTodo(t.id)
+          }),
+          removeButton(`todo-remove-${t.id}`, `Remove ${t.text}`, () => removeTodo(t.id)))),
+        addForm({
+          id: 'new-todo', placeholder: 'Add a to-do',
+          onadd: (text) => updateLog(key, (l) => { l.todos.push({ id: uid(), text, done: false }); })
+        })
+      ].flat();
+    }
+
     function drawToday() {
       const key = viewDate;
+      const events = eventsOn(key);
       const log = logFor(key);
       const isFuture = key > dateKey();
       const habits = habitsFor(key);
@@ -785,6 +897,7 @@
 
       return [h('div', { class: 'columns' },
         h('div', { class: 'stack' },
+          events.length > 0 && card('On this day', events.map((ev) => h('p', { class: 'item' }, ev.title))),
           card('Top priority',
             h('div', { class: `row ${log.priority.done ? 'done' : ''}` }, priorityCheck,
               h('input', {
@@ -800,23 +913,7 @@
                   }, { redraw: false });
                 }
               }))),
-          card('To do',
-            log.todos.map((t) => h('div', { class: `row item ${t.done ? 'done' : ''}` },
-              h('input', {
-                id: `todo-${t.id}`, type: 'checkbox', checked: t.done, 'aria-label': `Done: ${t.text}`,
-                onchange: (e) => updateLog(key, (l) => { l.todos.find((x) => x.id === t.id).done = e.target.checked; })
-              }),
-              editableText({
-                id: `todo-text-${t.id}`, label: 'To-do', value: t.text,
-                onsave: (text) => updateLog(key, (l) => { l.todos.find((x) => x.id === t.id).text = text; }, { redraw: false }),
-                onempty: () => updateLog(key, (l) => { l.todos = l.todos.filter((x) => x.id !== t.id); })
-              }),
-              removeButton(`todo-remove-${t.id}`, `Remove ${t.text}`,
-                () => updateLog(key, (l) => { l.todos = l.todos.filter((x) => x.id !== t.id); })))),
-            addForm({
-              id: 'new-todo', placeholder: 'Add a to-do',
-              onadd: (text) => updateLog(key, (l) => { l.todos.push({ id: uid(), text, done: false }); })
-            })),
+          card('To do', todoList(key)),
           card('Note',
             h('textarea', {
               id: 'day-note', value: log.note, placeholder: 'A line about the day', 'aria-label': 'Note',
@@ -858,6 +955,172 @@
       const now = Number(currentYear());
       const nearby = Array.from({ length: 7 }, (_, i) => String(now - 1 + i));
       return [...new Set([...nearby, ...Object.keys(state.years)])].sort();
+    }
+
+    function openDay(key) {
+      viewDate = key;
+      go('today');
+    }
+
+    // Blank cells that line the 1st up with its weekday.
+    const leadingBlanks = (month) =>
+      Array.from({ length: (weekday(`${month}-01`) - state.settings.weekStart + 7) % 7 }, () => h('span'));
+
+    const markIcon = (mark) => h('span', { class: `mark ${mark}`, 'aria-hidden': 'true' }, mark === 'full' && icon('bloom'));
+    const legend = (cls = '') => h('div', { class: `legend ${cls}` },
+      ['full', 'some', 'planned'].map((m) => h('span', {}, markIcon(m), MARK_LABELS[m])),
+      h('span', {}, markIcon('date'), 'Important date'));
+
+    const dayLabel = (key, mark, events) =>
+      [formatKey(key, LONG_DATE), MARK_LABELS[mark], ...events.map((ev) => ev.title)].filter(Boolean).join(', ');
+
+    function selectDay(key) {
+      calendarDay = key;
+      render();
+    }
+
+    // Title, Month / Year switch and arrows. Moving keeps the same day where the month is long enough.
+    function calendarHead(title) {
+      const unit = calendarMode;
+      const move = (direction) => {
+        const target = addMonths(calendarDay.slice(0, 7), direction * (unit === 'year' ? 12 : 1));
+        selectDay(`${target}-${String(Math.min(Number(calendarDay.slice(8)), daysInMonth(target))).padStart(2, '0')}`);
+      };
+      return pageHead(title,
+        h('div', { class: 'row wrap-row' },
+          h('div', { class: 'chip-bar', role: 'group', 'aria-label': 'Calendar view' }, ['month', 'year'].map((mode) => h('button', {
+            id: `mode-${mode}`, type: 'button', 'aria-pressed': String(mode === unit),
+            onclick: () => { calendarMode = mode; render(); }
+          }, mode === 'month' ? 'Month' : 'Year'))),
+          h('div', { class: 'month-nav' },
+            h('button', { id: 'calendar-prev', type: 'button', 'aria-label': `Previous ${unit}`, onclick: () => move(-1) }, '‹'),
+            h('button', { id: 'calendar-today', type: 'button', onclick: () => selectDay(dateKey()) }, 'Today'),
+            h('button', { id: 'calendar-next', type: 'button', 'aria-label': `Next ${unit}`, onclick: () => move(1) }, '›'))));
+    }
+
+    function drawMonth() {
+      const today = dateKey();
+      const month = calendarDay.slice(0, 7);
+      const events = eventsOn(calendarDay);
+      const { done, total } = dayProgress(calendarDay);
+      const note = logFor(calendarDay).note.trim();
+
+      const upcoming = [];
+      for (let i = 0; i <= 60 && upcoming.length < 6; i += 1) {
+        const key = addDays(today, i);
+        for (const ev of eventsOn(key)) upcoming.push({ ev, key, when: i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : `In ${i} days` });
+      }
+
+      const eventRow = (ev) => h('div', { class: 'row item' }, markIcon('date'),
+        editableText({
+          id: `event-${ev.id}`, label: 'Important date', value: ev.title,
+          onsave: (text) => update((s) => { s.events.find((x) => x.id === ev.id).title = text; }, { redraw: false })
+        }),
+        ev.yearly && h('span', { class: 'muted' }, 'Yearly'),
+        removeButton(`event-remove-${ev.id}`, `Remove ${ev.title}`, () => {
+          if (ev.yearly && !confirm(`Remove "${ev.title}" from every year?`)) return;
+          update((s) => { s.events = s.events.filter((x) => x.id !== ev.id); });
+        }));
+
+      const dateForm = h('form', {
+        class: 'date-form',
+        onsubmit: (e) => {
+          e.preventDefault();
+          const title = $('new-event').value.trim();
+          const date = $('new-event-date').value;
+          if (!title || !isDateKey(date)) return;
+          const yearly = $('new-event-yearly').checked;
+          const previousDay = calendarDay;
+          calendarDay = date;
+          $('new-event').value = '';
+          if (update((s) => { s.events.push({ id: uid(), title, date, yearly }); })) return;
+          calendarDay = previousDay;
+          render();
+          $('new-event').value = title; // keep the text if it could not be saved
+        }
+      },
+      h('input', { id: 'new-event', 'data-draft': '', required: '', placeholder: 'Birthday, trip, deadline', 'aria-label': 'Important date', autocomplete: 'off' }),
+      h('div', { class: 'row' },
+        h('input', { id: 'new-event-date', type: 'date', required: '', value: calendarDay, min: '1900-01-01', max: '2100-12-31', 'aria-label': 'Date' }),
+        h('button', { type: 'submit', class: 'primary' }, 'Add')),
+      h('label', { class: 'check' }, h('input', { id: 'new-event-yearly', type: 'checkbox' }), h('span', {}, 'Repeat every year')));
+
+      return [
+        calendarHead(formatKey(calendarDay, { month: 'long', year: 'numeric' })),
+        h('section', { class: 'card stack', 'aria-label': 'Month' },
+          h('div', { class: 'month-grid' },
+            ALL_DAYS.map((_, i) => h('span', { class: 'dow' }, DAY_NAMES[(i + state.settings.weekStart) % 7])),
+            leadingBlanks(month),
+            monthKeys(month).map((key) => {
+              const mark = dayMark(key);
+              const dayEvents = eventsOn(key);
+              return h('button', {
+                id: `cell-${key}`, type: 'button', class: `cell ${key === today ? 'today' : ''}`,
+                'aria-pressed': String(key === calendarDay), 'aria-label': dayLabel(key, mark, dayEvents),
+                ...(key === today ? { 'aria-current': 'date' } : {}),
+                onclick: () => selectDay(key)
+              },
+              h('span', { class: 'cell-top' }, h('b', {}, String(Number(key.slice(8)))), mark && markIcon(mark)),
+              dayEvents.slice(0, 2).map((ev) => h('span', { class: 'cell-event' }, ev.title)));
+            })),
+          legend()),
+        h('div', { class: 'columns' },
+          h('div', { class: 'stack' },
+            card(formatKey(calendarDay, LONG_DATE),
+              events.map(eventRow),
+              total > 0 && h('p', { class: 'muted', style: 'margin: 6px 0;' }, `${done} of ${total} done, counting priority and habits`),
+              todoList(calendarDay),
+              note && h('p', { style: 'margin-top: 12px; white-space: pre-wrap; overflow-wrap: anywhere;' }, note),
+              h('button', { id: 'open-day', type: 'button', style: 'margin-top: 12px;', onclick: () => openDay(calendarDay) }, 'Open this day'))),
+          h('div', { class: 'stack' },
+            card('Add an important date', dateForm),
+            card('Coming up',
+              upcoming.map(({ ev, key, when }) => h('div', { class: 'row item' },
+                h('span', { class: 'grow', style: 'overflow-wrap: anywhere;' }, ev.title),
+                h('span', { class: 'muted' }, `${formatKey(key, { month: 'short', day: 'numeric' })} · ${when}`))),
+              !upcoming.length && h('p', { class: 'muted' }, 'No important dates in the next 60 days.'))))
+      ];
+    }
+
+    function drawYear() {
+      const year = calendarDay.slice(0, 4);
+      const today = dateKey();
+      const { goals, word } = state.years[year] || emptyYearBucket();
+      const progress = Object.keys(state.dailyLogs).filter((k) => k.startsWith(`${year}-`)).map(dayProgress);
+      const stat = (value, label) => h('div', {}, h('strong', {}, String(value)), h('span', { class: 'muted' }, label));
+      const blooms = fullDays(year);
+      const activeDays = progress.filter((p) => p.done).length;
+      const finished = progress.reduce((sum, p) => sum + p.done, 0);
+      const months = Array.from({ length: 12 }, (_, i) => `${year}-${String(i + 1).padStart(2, '0')}`);
+
+      return [
+        calendarHead(word.trim() ? `${year}: ${word.trim()}` : year),
+        h('div', { class: 'stats' },
+          stat(blooms, `full ${plural(blooms, 'bloom', 'blooms')}`),
+          stat(activeDays, `active ${plural(activeDays, 'day', 'days')}`),
+          stat(finished, `${plural(finished, 'thing', 'things')} done`),
+          stat(goals.length ? `${goals.filter((g) => g.done).length} of ${goals.length}` : 0, 'goals reached')),
+        h('section', { class: 'card' }, legend('squares')),
+        h('div', { class: 'months' }, months.map((month) => {
+          const name = formatKey(`${month}-01`, { month: 'long' });
+          return h('section', { class: 'card', 'aria-label': name },
+            h('h2', {}, h('button', {
+              id: `month-${month}`, type: 'button', title: `Open ${name}`,
+              onclick: () => { calendarMode = 'month'; calendarDay = today.startsWith(month) ? today : `${month}-01`; go('calendar'); }
+            }, name)),
+            // Keyboard users reach single days through the month's button.
+            h('div', { class: 'mini' }, leadingBlanks(month), monthKeys(month).map((key) => {
+              const mark = dayMark(key);
+              const dayEvents = eventsOn(key);
+              const label = dayLabel(key, mark, dayEvents);
+              return h('button', {
+                type: 'button', tabindex: -1, title: label, 'aria-label': label,
+                class: `${mark} ${dayEvents.length ? 'has-date' : ''} ${key === today ? 'today' : ''}`,
+                onclick: () => openDay(key)
+              }, String(Number(key.slice(8))));
+            })));
+        }))
+      ];
     }
 
     function drawGoals() {
@@ -986,7 +1249,10 @@
         card('You', h('label', { class: 'field' }, 'Your name', h('input', {
           id: 'profile-name', value: state.profile.name, placeholder: 'e.g. Alex', autocomplete: 'given-name',
           oninput: (e) => update((s) => { s.profile.name = e.target.value; }, { redraw: false })
-        }))),
+        })),
+        h('label', { class: 'field' }, 'Week starts on', h('select', {
+          id: 'week-start', onchange: (e) => update((s) => { s.settings.weekStart = Number(e.target.value); })
+        }, ['Sunday', 'Monday'].map((day, i) => h('option', { value: String(i), selected: i === state.settings.weekStart }, day))))),
         card('Backup',
           h('p', { style: 'margin-bottom: 6px;' }, 'Your planner is saved only in this browser on this device. Keep a copy somewhere safe, or use one to move to another device.'),
           h('p', { class: 'muted', style: 'margin-bottom: 14px;' }, lastText),
@@ -1153,6 +1419,7 @@
       const today = dateKey();
       if (today !== lastToday) {
         if (viewDate === lastToday) viewDate = today;
+        if (calendarDay === lastToday) calendarDay = today;
         lastToday = today;
         render();
       } else {

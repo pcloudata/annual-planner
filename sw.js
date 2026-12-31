@@ -1,7 +1,7 @@
 const CACHE_PREFIX = 'annual-planner-';
 const CACHE_NAME = `${CACHE_PREFIX}shell-v2`;
 const ASSETS = [
-  './index.html', './manifest.json', './icon.png',
+  './index.html', './manifest.json', './icon.png', './icon-full.png',
   './fonts/fraunces-latin.woff2', './fonts/fraunces-latin-ext.woff2',
   './fonts/manrope-latin.woff2', './fonts/manrope-latin-ext.woff2'
 ];
