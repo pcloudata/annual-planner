@@ -253,6 +253,21 @@
     }
     .mini .full.has-date::after { background: var(--on-accent); }
 
+    /* Health and the monthly look-back */
+    .meter { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .meter output { font-family: 'Fraunces', Georgia, serif; font-size: 2rem; font-weight: 600; min-width: 5ch; text-align: center; }
+    .meter button { min-width: 48px; min-height: 44px; font-size: 1.3rem; line-height: 1; }
+    .bars { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; align-items: end; }
+    .bars div { display: grid; gap: 6px; justify-items: center; font-size: 0.78rem; color: var(--muted); }
+    .bars .col { width: 100%; max-width: 34px; height: 92px; display: flex; align-items: end; }
+    .bars .col span { width: 100%; min-height: 0; background: var(--leaf); border-radius: 7px 7px 3px 3px; }
+    .bars .col { border-bottom: 2px solid var(--line); }
+    .bars .now { color: var(--text); font-weight: 700; }
+    .mood-line { display: flex; justify-content: space-around; align-items: center; min-height: 32px; color: var(--accent); }
+    .mood-line svg { width: 28px; height: 28px; }
+    .look-back textarea { min-height: 104px; }
+    .focus-line { padding: 10px 12px; border-radius: 12px; background: var(--leaf-soft); margin-bottom: 4px; }
+
     dialog {
       width: min(480px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto;
       border: 0; border-radius: 24px; padding: 26px; color: var(--text);
@@ -272,10 +287,11 @@
     @media (max-width: 760px) {
       .nav {
         inset: auto 0 0 0; width: auto; flex-direction: row; justify-content: space-around;
-        padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+        padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
         background: var(--bg-2); border-top: 1px solid var(--line);
       }
-      .nav button { flex: 1; min-width: 0; padding: 6px 0; font-size: 0.7rem; }
+      .nav button { flex: 1; min-width: 0; padding: 6px 0; font-size: 0.62rem; }
+      .nav svg { width: 20px; height: 20px; }
       .month-grid { gap: 4px; }
       .cell { min-height: 58px; padding: 6px 4px; align-items: center; }
       .cell-top { flex-direction: column; gap: 3px; }
@@ -344,6 +360,14 @@
         <div><strong id="stat-streak"></strong><span class="muted" id="stat-streak-label"></span></div>
         <div><strong id="stat-blooms"></strong><span class="muted" id="stat-blooms-label"></span></div>
       </div>
+
+      <section id="reset-banner" class="banner" hidden>
+        <div id="reset-banner-text"></div>
+        <div class="row wrap-row">
+          <button id="reset-banner-open" class="primary" type="button">Look back</button>
+          <button id="reset-banner-later" type="button">Not now</button>
+        </div>
+      </section>
 
       <section id="backup-banner" class="banner" hidden>
         <div id="backup-banner-text"></div>
@@ -422,7 +446,12 @@
 
     // ---------- State ----------
     const emptyYearBucket = () => ({ word: '', goals: [] });
-    const emptyLog = () => ({ priority: { text: '', done: false }, todos: [], note: '', mood: 0, water: 0, habits: {} });
+    const emptyLog = () => ({
+      priority: { text: '', done: false }, todos: [], note: '', mood: 0, water: 0, sleep: 0, move: 0, habits: {}
+    });
+    const emptyReset = () => ({ well: '', drop: '', focus: '' });
+    const SLEEP_MAX = 16; // hours, stored in halves
+    const MOVE_MAX = 600; // minutes
 
     const defaultState = () => ({
       activeYear: currentYear(),
@@ -432,8 +461,9 @@
       habits: [],
       events: [], // important dates: { id, title, date, yearly }
       dailyLogs: {}, // keyed by YYYY-MM-DD so entries work across every year
+      resets: {}, // keyed by YYYY-MM: what went well, what to drop, what matters next
       visionBoard: [],
-      meta: { lastBackupAt: null, snoozedUntil: null }
+      meta: { lastBackupAt: null, snoozedUntil: null, dismissedReset: null }
     });
 
     function ensureYear(s, year) {
@@ -471,9 +501,14 @@
         note: asText(log.note),
         mood: asCount(log.mood, MOODS.length),
         water: asCount(log.water, WATER_GOAL),
+        sleep: Number.isFinite(log.sleep) ? clamp(Math.round(log.sleep * 2) / 2, 0, SLEEP_MAX) : 0,
+        move: asCount(log.move, MOVE_MAX),
         habits: isPlainObject(log.habits) ? log.habits : {}
       };
     }
+
+    const isMonthKey = (k) => /^\d{4}-(0[1-9]|1[0-2])$/.test(String(k));
+    const normalizeReset = (r) => ({ ...r, well: asText(r.well), drop: asText(r.drop), focus: asText(r.focus) });
 
     // Fill in missing or malformed fields so rendering can rely on the shape.
     function normalizeState(raw) {
@@ -502,6 +537,9 @@
         settings,
         years,
         dailyLogs,
+        resets: Object.fromEntries(Object.entries(isPlainObject(raw.resets) ? raw.resets : {})
+          .filter(([month, reset]) => isMonthKey(month) && isPlainObject(reset))
+          .map(([month, reset]) => [month, normalizeReset(reset)])),
         habits: objectsIn(raw.habits).map(normalizeHabit),
         events: objectsIn(raw.events).filter((e) => isDateKey(e.date)).map((e) => ({
           ...e, id: withId(e), title: asText(e.title, 'Untitled date'), yearly: e.yearly === true
@@ -623,7 +661,8 @@
 
     function hasMeaningfulUserData(s) {
       const hasGoals = Object.values(s.years).some((y) => y.goals.length > 0);
-      return hasGoals || s.habits.length > 0 || s.events.length > 0 || Object.keys(s.dailyLogs).length > 0 || s.visionBoard.length > 0;
+      return hasGoals || s.habits.length > 0 || s.events.length > 0 || Object.keys(s.dailyLogs).length > 0
+        || Object.keys(s.resets).length > 0 || s.visionBoard.length > 0;
     }
 
     function getBackupReminderState(s, now = new Date()) {
@@ -702,6 +741,8 @@
       goals: '<path d="M12 21v-9M12 12C12 7 8 5 4 5c0 5 3 7 8 7ZM12 14c0-4 3-6 8-6 0 4-3 6-8 6Z"/>',
       habits: '<path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6"/>',
       calendar: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/>',
+      health: '<path d="M3 12h4l2-6 4 12 2-6h6"/>',
+      reset: '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M9.5 12h6M9.5 16h4"/>',
       bloom: '<g fill="currentColor" stroke="none"><circle cx="12" cy="6.5" r="4.6"/><circle cx="17.3" cy="10.3" r="4.6"/><circle cx="15.3" cy="16.5" r="4.6"/><circle cx="8.7" cy="16.5" r="4.6"/><circle cx="6.7" cy="10.3" r="4.6"/></g><circle cx="12" cy="12" r="2.6" fill="#f7cf72" stroke="none"/>',
       setup: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
       close: '<path d="M6 6l12 12M18 6 6 18"/>',
@@ -844,12 +885,15 @@
     let viewDate = lastToday;
     let calendarDay = lastToday; // the day selected on Calendar; its month or year is the one shown
     let calendarMode = 'month'; // 'month' or 'year'
+    let resetMonth = lastToday.slice(0, 7);
 
     const VIEWS = {
       today: { label: 'Today', draw: drawToday },
       calendar: { label: 'Calendar', draw: () => (calendarMode === 'year' ? drawYear() : drawMonth()) },
       goals: { label: 'Goals', draw: drawGoals },
       habits: { label: 'Habits', draw: drawHabits },
+      health: { label: 'Health', draw: drawHealth },
+      reset: { label: 'Reset', draw: drawReset },
       setup: { label: 'Setup', draw: drawSetup }
     };
 
@@ -1240,6 +1284,148 @@
       ].flat();
     }
 
+    // A number changed with minus and plus. 0 means "not logged".
+    function stepper({ id, label, value, step, max, text, disabled, onchange }) {
+      const set = (v) => onchange(clamp(Math.round(v * 2) / 2, 0, max));
+      return h('div', { class: 'meter', role: 'group', 'aria-label': label },
+        h('button', { id: `${id}-less`, type: 'button', 'aria-label': `Less ${label}`, disabled: disabled || value <= 0, onclick: () => set(value - step) }, '−'),
+        h('output', { id }, text(value)),
+        h('button', { id: `${id}-more`, type: 'button', 'aria-label': `More ${label}`, disabled: disabled || value >= max, onclick: () => set(value + step) }, '+'));
+    }
+
+    function weekBars(days, pick, ceiling, format) {
+      const today = dateKey();
+      return h('div', { class: 'bars' }, days.map((key) => {
+        const value = pick(logFor(key));
+        return h('div', { class: key === today ? 'now' : '' },
+          h('span', { class: 'col', title: `${formatKey(key, { weekday: 'long' })}: ${value ? format(value) : 'not logged'}`, role: 'img',
+            'aria-label': `${formatKey(key, { weekday: 'long' })}: ${value ? format(value) : 'not logged'}` },
+          h('span', { style: `height: ${value ? Math.max(8, Math.round((value / ceiling) * 100)) : 0}%` })),
+          DAY_NAMES[weekday(key)]);
+      }));
+    }
+
+    function average(values, format) {
+      const logged = values.filter(Boolean);
+      return logged.length ? `Average ${format(logged.reduce((a, b) => a + b, 0) / logged.length)}` : 'Nothing logged yet';
+    }
+
+    function drawHealth() {
+      const key = viewDate;
+      const log = logFor(key);
+      const isFuture = key > dateKey();
+      const weekEnd = key > dateKey() ? dateKey() : key;
+      const week = Array.from({ length: 7 }, (_, i) => addDays(weekEnd, i - 6));
+      const hours = (n) => `${Math.round(n * 10) / 10} h`;
+      const minutes = (n) => `${Math.round(n)} min`;
+
+      return [
+        pageHead(formatKey(key, LONG_DATE),
+          h('div', { class: 'month-nav' },
+            h('button', { id: 'health-prev', type: 'button', 'aria-label': 'Previous day', onclick: () => showDate(addDays(key, -1)) }, '‹'),
+            h('button', { id: 'health-today', type: 'button', hidden: key === dateKey(), onclick: () => showDate(dateKey()) }, 'Today'),
+            h('button', { id: 'health-next', type: 'button', 'aria-label': 'Next day', disabled: key >= dateKey(), onclick: () => showDate(addDays(key, 1)) }, '›'))),
+        h('div', { class: 'columns' },
+          h('div', { class: 'stack' },
+            card('Sleep', stepper({
+              id: 'sleep', label: 'sleep', value: log.sleep, step: 0.5, max: SLEEP_MAX, disabled: isFuture,
+              text: (v) => (v ? hours(v) : '–'),
+              onchange: (v) => updateLog(key, (l) => { l.sleep = v; })
+            })),
+            card('Movement', stepper({
+              id: 'move', label: 'movement', value: log.move, step: 5, max: MOVE_MAX, disabled: isFuture,
+              text: (v) => (v ? minutes(v) : '–'),
+              onchange: (v) => updateLog(key, (l) => { l.move = v; })
+            })),
+            card('How was it?',
+              h('div', { class: 'faces' }, MOODS.map((label, i) => h('button', {
+                id: `health-mood-${i + 1}`, type: 'button', title: label, 'aria-label': label,
+                'aria-pressed': String(log.mood === i + 1), disabled: isFuture,
+                onclick: () => updateLog(key, (l) => { l.mood = l.mood === i + 1 ? 0 : i + 1; })
+              }, face(i))))),
+            card('Water',
+              h('div', { class: 'glasses' }, Array.from({ length: WATER_GOAL }, (_, i) => h('button', {
+                id: `health-water-${i + 1}`, type: 'button', 'aria-label': `${i + 1} ${plural(i + 1, 'glass', 'glasses')}`,
+                'aria-pressed': String(i < log.water), disabled: isFuture,
+                onclick: () => updateLog(key, (l) => { l.water = l.water === i + 1 ? i : i + 1; })
+              }, icon('glass')))),
+              h('p', { class: 'muted', style: 'margin-top: 8px;' }, `${log.water} of ${WATER_GOAL} glasses`))),
+          h('div', { class: 'stack' },
+            card('Sleep, last 7 days',
+              weekBars(week, (l) => l.sleep, SLEEP_MAX, hours),
+              h('p', { class: 'muted', style: 'margin-top: 8px;' }, average(week.map((d) => logFor(d).sleep), hours))),
+            card('Movement, last 7 days',
+              weekBars(week, (l) => l.move, 60, minutes),
+              h('p', { class: 'muted', style: 'margin-top: 8px;' }, average(week.map((d) => logFor(d).move), minutes))),
+            card('Mood, last 7 days',
+              h('div', { class: 'mood-line' }, week.map((d) => {
+                const mood = logFor(d).mood;
+                return mood ? h('span', { title: MOODS[mood - 1], 'aria-label': `${formatKey(d, { weekday: 'long' })}: ${MOODS[mood - 1]}` }, face(mood - 1))
+                  : h('span', { class: 'muted', 'aria-label': `${formatKey(d, { weekday: 'long' })}: not logged` }, '·');
+              })))))
+      ];
+    }
+
+    const monthName = (month) => formatKey(`${month}-01`, { month: 'long' });
+    const resetFor = (month) => state.resets[month] || emptyReset();
+
+    function monthSummary(month) {
+      const keys = monthKeys(month).filter((k) => k <= dateKey());
+      const progress = keys.map(dayProgress);
+      return {
+        blooms: fullDays(month),
+        finished: progress.reduce((sum, p) => sum + p.done, 0),
+        notes: keys.filter((k) => logFor(k).note.trim()).length
+      };
+    }
+
+    function drawReset() {
+      const month = resetMonth;
+      const next = addMonths(month, 1);
+      const previous = state.resets[addMonths(month, -1)];
+      const { blooms, finished, notes } = monthSummary(month);
+      const stat = (value, label) => h('div', {}, h('strong', {}, String(value)), h('span', { class: 'muted' }, label));
+      const setReset = (field, value) => update((s) => {
+        s.resets[month] = { ...emptyReset(), ...s.resets[month], [field]: value };
+      }, { redraw: false });
+      const question = (field, label) => card(label, h('textarea', {
+        id: `reset-${field}`, class: 'look-back', value: resetFor(month)[field], 'aria-label': label,
+        placeholder: 'Write it here',
+        oninput: (e) => setReset(field, e.target.value)
+      }));
+      const thisMonth = dateKey().slice(0, 7);
+
+      return [
+        pageHead(`${monthName(month)} look-back`,
+          h('span', { class: 'muted' }, month.slice(0, 4)),
+          h('div', { class: 'month-nav' },
+            h('button', { id: 'reset-prev', type: 'button', 'aria-label': 'Previous month', onclick: () => { resetMonth = addMonths(month, -1); render(); } }, '‹'),
+            h('button', { id: 'reset-this', type: 'button', hidden: month === thisMonth, onclick: () => { resetMonth = thisMonth; render(); } }, 'This month'),
+            h('button', { id: 'reset-next', type: 'button', 'aria-label': 'Next month', disabled: month >= thisMonth, onclick: () => { resetMonth = next; render(); } }, '›'))),
+        h('div', { class: 'stats' },
+          stat(blooms, `full ${plural(blooms, 'bloom', 'blooms')}`),
+          stat(finished, `${plural(finished, 'thing', 'things')} done`),
+          stat(notes, `${plural(notes, 'note', 'notes')}`)),
+        previous?.focus.trim() && h('section', { class: 'card' },
+          h('p', { class: 'muted' }, `What you wanted to focus on in ${monthName(month)}`),
+          h('p', { class: 'focus-line', style: 'margin-top: 8px;' }, previous.focus)),
+        question('well', 'What went well?'),
+        question('drop', 'What do I want to drop?'),
+        question('focus', `What matters most in ${monthName(next)}?`)
+      ].filter(Boolean);
+    }
+
+    // The month worth looking back on: this month in its last few days, or last month in the first few.
+    function resetDue() {
+      const today = dateKey();
+      const day = Number(today.slice(8));
+      const month = day >= daysInMonth(today.slice(0, 7)) - 2 ? today.slice(0, 7)
+        : day <= 3 ? addMonths(today.slice(0, 7), -1) : null;
+      if (!month || state.meta.dismissedReset === month) return null;
+      const reset = state.resets[month];
+      return reset && (reset.well.trim() || reset.drop.trim() || reset.focus.trim()) ? null : month;
+    }
+
     function drawSetup() {
       const last = state.meta.lastBackupAt ? new Date(state.meta.lastBackupAt) : null;
       const lastText = last && !Number.isNaN(last.getTime())
@@ -1307,6 +1493,14 @@
       [...$('hill-blooms').children].forEach((el, i) => el.classList.toggle('on', i < monthBlooms));
       $('butterflies').classList.toggle('on', full);
       $('scene').setAttribute('aria-label', `Garden, ${Math.round(growth * 100)}% in bloom`);
+
+      const due = resetDue();
+      $('reset-banner').hidden = view !== 'today' || !due;
+      if (due) {
+        $('reset-banner-text').textContent = due === dateKey().slice(0, 7)
+          ? `${monthName(due)} is nearly over. Take a few minutes to look back on it.`
+          : `A new month has started. Look back on ${monthName(due)} before it fades.`;
+      }
 
       const reminder = getBackupReminderState(state);
       $('backup-banner').hidden = view !== 'today' || !reminder.show;
@@ -1401,6 +1595,8 @@
       restoreFromFile(e.target.files?.[0]);
       e.target.value = '';
     });
+    $('reset-banner-open').addEventListener('click', () => { resetMonth = resetDue(); go('reset'); });
+    $('reset-banner-later').addEventListener('click', () => update((s) => { s.meta.dismissedReset = resetDue(); }));
     $('banner-export-btn').addEventListener('click', exportPlannerBackup);
     $('banner-snooze-btn').addEventListener('click', () => update((s) => {
       s.meta.snoozedUntil = new Date(Date.now() + BACKUP_SNOOZE_DAYS * MS_PER_DAY).toISOString();

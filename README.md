@@ -18,6 +18,8 @@ A calm, local-first, multi-year personal planner designed for GitHub Pages and s
 - **Calendar:** Switch between **Month** and **Year**. In Month, pick a day to see or add its to-dos, and add important dates like birthdays, once or every year. Year shows all twelve months with your full blooms, active days and goals reached.
 - **Goals:** Goals for each year, broken into small steps, plus your **Word of the year**.
 - **Habits:** Tick off the last 7 days, choose which days a habit repeats on, and see this month's count. Removing a habit keeps its history on earlier days.
+- **Health:** Log sleep, movement, mood and water for each day, and see the last 7 days at a glance. Mood and water are the same entries as on **Today**.
+- **Reset:** At the end of a month, look back at your full blooms and things done, then write what went well, what you want to drop, and what matters most next month. A note on **Today** reminds you during the last three days of the month and the first three of the next.
 - **Setup:** Your name, which day the week starts on, and backups.
 
 ### Multiple years
