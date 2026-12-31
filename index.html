@@ -2,144 +2,380 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Annual Planner</title>
 
   <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon.png" />
   <link rel="apple-touch-icon" href="./icon.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Annual Planner" />
   <meta name="theme-color" content="#f5e6e8" />
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Doto:wght@600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
-
   <style>
+    /* Fonts ship with the planner, so it never contacts another site. */
+    @font-face {
+      font-family: 'Fraunces'; font-weight: 500 600; font-display: swap;
+      src: url('./fonts/fraunces-latin-ext.woff2') format('woff2');
+      unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+    }
+    @font-face {
+      font-family: 'Fraunces'; font-weight: 500 600; font-display: swap;
+      src: url('./fonts/fraunces-latin.woff2') format('woff2');
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
+    @font-face {
+      font-family: 'Manrope'; font-weight: 400 700; font-display: swap;
+      src: url('./fonts/manrope-latin-ext.woff2') format('woff2');
+      unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+    }
+    @font-face {
+      font-family: 'Manrope'; font-weight: 400 700; font-display: swap;
+      src: url('./fonts/manrope-latin.woff2') format('woff2');
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
+
     :root {
-      --bg-1: #f5e6e8;
-      --bg-2: #e7efe9;
-      --glass: rgba(255, 255, 255, 0.72);
-      --border: rgba(255, 255, 255, 0.85);
-      --text: #1f2421;
-      --muted: #5b635e;
+      --bg-1: #f5e6e8; --bg-2: #e7efe9;
+      --card: rgba(255, 255, 255, 0.76); --card-border: rgba(255, 255, 255, 0.9);
+      --field: #ffffff; --line: rgba(31, 36, 33, 0.14); --control: #7d8781;
+      --text: #1f2421; --muted: #56605a;
+      --accent: #9f4359; --on-accent: #ffffff; --leaf: #4d7f60;
+      --hero-text: #28211f; --hero-chip: rgba(255, 255, 255, 0.72);
+      --sky-1: #c4e2ec; --sky-2: #f9ebea; --sun: #fff6d8; --cloud: #ffffff;
+      --hill-1: #c3dccb; --hill-2: #a5cbb0; --ground: #83b391; --stem: #3f7350;
+      --trunk: #8a6a5c; --stars: 0;
     }
+    [data-time="dawn"] {
+      --sky-1: #f1c6d0; --sky-2: #fdefdf; --sun: #fff1d0; --cloud: #fff5f2;
+      --hill-1: #dccad0; --hill-2: #bccab8; --ground: #96b79b;
+    }
+    [data-time="sunset"] {
+      --bg-1: #f8e0d6; --bg-2: #efe4e6;
+      --sky-1: #e6a3a3; --sky-2: #fcdcb4; --sun: #ffe9b0; --cloud: #fbd3c4;
+      --hill-1: #d0a1a3; --hill-2: #a9a596; --ground: #7c9d80; --stem: #35634a;
+    }
+    [data-time="night"] {
+      --bg-1: #17211f; --bg-2: #22202c;
+      --card: rgba(255, 255, 255, 0.07); --card-border: rgba(255, 255, 255, 0.1);
+      --field: #26312f; --line: rgba(255, 255, 255, 0.16); --control: #8f9b95;
+      --text: #f3eeea; --muted: #b5bfb8;
+      --accent: #f0a9b8; --on-accent: #2a1a1f; --leaf: #8fc4a1;
+      --hero-text: #f7f1ec; --hero-chip: rgba(20, 26, 36, 0.62);
+      --sky-1: #1b2541; --sky-2: #55496b; --sun: #f6efd9; --cloud: #4b4f70;
+      --hill-1: #3f4a68; --hill-2: #30504f; --ground: #25433b; --stem: #6fa583;
+      --trunk: #57464a; --stars: 1; color-scheme: dark;
+    }
+
     * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
     body {
-      margin: 0;
-      min-height: 100vh;
-      font-family: 'Manrope', system-ui, sans-serif;
-      color: var(--text);
-      background: linear-gradient(135deg, var(--bg-1), var(--bg-2));
+      margin: 0; min-height: 100vh; color: var(--text);
+      font-family: 'Manrope', system-ui, sans-serif; line-height: 1.45;
+      background: linear-gradient(135deg, var(--bg-1), var(--bg-2)) fixed;
     }
-    h1, h2, h3 { font-family: 'Fraunces', Georgia, serif; margin: 0; }
-    .kpi { font-family: 'Doto', monospace; font-weight: 700; }
-    .app { max-width: 1040px; margin: 0 auto; padding: 24px; display: grid; gap: 16px; }
-    .card {
-      background: var(--glass);
-      backdrop-filter: blur(14px);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 20px;
-      box-shadow: 0 12px 32px rgba(20, 28, 24, 0.08);
-    }
-    .banner {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 12px; padding: 14px 18px; border-radius: 16px;
-      background: rgba(255, 250, 235, 0.9); border: 1px solid rgba(180, 130, 40, 0.25);
-    }
-    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-    button, select {
-      font: inherit; cursor: pointer; border-radius: 12px; border: 1px solid rgba(0,0,0,0.12);
-      padding: 9px 14px; background: #fff; color: var(--text); font-weight: 600;
-    }
-    button.primary { background: #1f2421; color: #fff; border-color: #1f2421; }
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(15, 20, 18, 0.45);
-      display: none; align-items: center; justify-content: center; padding: 16px;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal { width: 100%; max-width: 480px; }
-    .field { display: grid; gap: 6px; margin-bottom: 12px; }
-    input { font: inherit; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(0,0,0,0.15); }
+    h1, h2, h3 { font-family: 'Fraunces', Georgia, serif; font-weight: 600; margin: 0; line-height: 1.15; }
+    h1 { font-size: clamp(1.9rem, 5vw, 2.9rem); }
+    h2 { font-size: 1.15rem; }
+    p { margin: 0; }
     .muted { color: var(--muted); font-size: 0.9rem; }
+
+    /* Navigation: side rail on wide screens, bottom bar on phones */
+    .nav {
+      position: fixed; z-index: 5; inset: 0 auto 0 0; width: 92px; padding: 24px 10px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .nav button {
+      display: grid; justify-items: center; gap: 4px; padding: 10px 4px; border: 0; border-radius: 16px;
+      background: transparent; color: var(--muted); font-size: 0.78rem; font-weight: 600;
+    }
+    .nav button[aria-current="page"] { background: var(--card); color: var(--accent); }
+    .nav svg { width: 22px; height: 22px; }
+    .app { margin-left: 92px; padding: 20px 24px 48px 8px; }
+    .wrap { max-width: 1080px; margin: 0 auto; display: grid; gap: 16px; }
+
+    /* Today's garden */
+    .hero {
+      position: relative; overflow: hidden; border-radius: 28px; min-height: 430px;
+      padding: 22px 26px; color: var(--hero-text); isolation: isolate;
+    }
+    .scene { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+    .hero-top { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+    .chip-bar { display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 999px; background: var(--hero-chip); }
+    .chip-bar button {
+      border: 0; border-radius: 999px; background: transparent; color: var(--hero-text);
+      padding: 6px 11px; font-size: 0.82rem; font-weight: 600; min-height: 32px;
+    }
+    .chip-bar button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+    #date-label { padding: 0 6px; font-weight: 600; font-size: 0.9rem; }
+    .word-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; font-weight: 500; }
+    .word-line #word-input {
+      width: 11em; padding: 4px 8px; border: 1px dashed currentColor; border-radius: 10px;
+      background: var(--hero-chip); color: inherit; font-weight: 700;
+    }
+    .word-line #word-input::placeholder { color: inherit; opacity: 0.75; font-weight: 500; }
+
+    .scene stop.s1 { stop-color: var(--sky-1); }
+    .scene stop.s2 { stop-color: var(--sky-2); }
+    .scene .sun { fill: var(--sun); }
+    .scene .cloud { fill: var(--cloud); opacity: 0.75; }
+    .scene .stars { fill: #fff; opacity: var(--stars); }
+    .scene .hill-1 { fill: var(--hill-1); }
+    .scene .hill-2 { fill: var(--hill-2); }
+    .scene .ground { fill: var(--ground); }
+    .scene .trunk { stroke: var(--trunk); fill: none; stroke-linecap: round; }
+    .scene .stem { stroke: var(--stem); stroke-width: 4; fill: none; stroke-linecap: round; }
+    .scene .leaf { fill: var(--stem); }
+    .plant { transform: scale(calc(0.26 + 0.74 * var(--g, 0))); transition: transform 0.9s cubic-bezier(.3, 1.3, .5, 1); }
+    .bloom { transform: scale(var(--g, 0)); transition: transform 0.9s cubic-bezier(.3, 1.5, .5, 1) 0.15s; }
+    .hill-bloom, .butterflies { opacity: 0; transition: opacity 0.8s; }
+    .hill-bloom.on, .butterflies.on { opacity: 1; }
+    .butterfly { animation: drift 7s ease-in-out infinite alternate; }
+    .butterfly:nth-child(2) { animation-duration: 9s; animation-delay: -3s; }
+    .butterfly:nth-child(3) { animation-duration: 8s; animation-delay: -5s; }
+    @keyframes drift { from { transform: translate(-22px, 8px); } to { transform: translate(26px, -20px); } }
+
+    .stats { display: flex; flex-wrap: wrap; gap: 8px 34px; padding: 4px 10px; }
+    .stats div { display: flex; align-items: baseline; gap: 8px; }
+    .stats strong { font-family: 'Fraunces', Georgia, serif; font-size: 1.9rem; font-weight: 600; color: var(--accent); }
+
+    /* Cards and controls */
+    .columns { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+    .stack { display: grid; gap: 16px; }
+    .card, .banner {
+      background: var(--card); border: 1px solid var(--card-border); border-radius: 20px;
+      padding: 18px 20px; box-shadow: 0 10px 28px rgba(20, 28, 24, 0.07);
+    }
+    .card > h2 { margin-bottom: 12px; }
+    .banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .page-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px; padding: 12px 4px 4px; }
+    .row { display: flex; gap: 10px; align-items: center; }
+    .row.wrap-row { flex-wrap: wrap; }
+    .grow { flex: 1; min-width: 0; }
+    .item { padding: 5px 0; }
+    .item + .item { border-top: 1px solid var(--line); }
+    .field { display: grid; gap: 6px; margin-bottom: 14px; font-weight: 600; font-size: 0.92rem; }
+
+    button, select, input, textarea { font: inherit; color: var(--text); }
+    button, select {
+      cursor: pointer; border-radius: 12px; border: 1px solid var(--line);
+      padding: 9px 14px; background: var(--field); font-weight: 600;
+    }
+    button:disabled { cursor: default; opacity: 0.4; }
+    button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+    button.icon { border: 0; background: transparent; color: var(--muted); padding: 6px; line-height: 0; }
+    button.icon svg { width: 18px; height: 18px; }
+    input:not([type="checkbox"]), textarea {
+      width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--field);
+    }
+    textarea { min-height: 92px; resize: vertical; display: block; }
+    input.plain { border-color: transparent; background: transparent; padding: 7px 8px; }
+    input.plain:hover { border-color: var(--line); }
+    input.big { font-family: 'Fraunces', Georgia, serif; font-size: 1.15rem; font-weight: 600; }
+    ::placeholder { color: var(--muted); opacity: 1; }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    input[type="checkbox"] {
+      appearance: none; -webkit-appearance: none; flex: none; width: 24px; height: 24px; margin: 0;
+      display: grid; place-items: center; cursor: pointer;
+      border: 2px solid var(--control); border-radius: 50%; background: transparent;
+    }
+    input[type="checkbox"]::before {
+      content: ''; width: 12px; height: 12px; background: var(--on-accent); transform: scale(0);
+      clip-path: polygon(14% 44%, 0 65%, 45% 100%, 100% 18%, 82% 4%, 41% 68%);
+    }
+    input[type="checkbox"]:checked { background: var(--accent); border-color: var(--accent); }
+    input[type="checkbox"]:checked::before { transform: scale(1); }
+    input[type="checkbox"]:disabled { opacity: 0.45; cursor: default; }
+    .done input:not([type="checkbox"]), label.done span { text-decoration: line-through; color: var(--muted); }
+    label.check { display: flex; align-items: center; gap: 12px; padding: 5px 0; cursor: pointer; overflow-wrap: anywhere; }
+
+    .faces, .glasses { display: flex; justify-content: space-between; gap: 4px; }
+    .faces button, .glasses button { border: 0; background: transparent; padding: 4px; line-height: 0; color: var(--control); }
+    .faces button[aria-pressed="true"] { color: var(--accent); }
+    .glasses button[aria-pressed="true"] { color: var(--leaf); }
+    .faces svg { width: 32px; height: 32px; }
+    .glasses svg { width: 24px; height: 28px; }
+    .glasses button[aria-pressed="true"] .fill { fill: currentColor; opacity: 0.55; }
+
+    .bar { height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; margin: 8px 0; }
+    .bar span { display: block; height: 100%; border-radius: inherit; background: var(--leaf); transition: width 0.4s; }
+    .week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin: 10px 0; }
+    .week button { padding: 6px 0; display: grid; justify-items: center; font-size: 0.75rem; line-height: 1.3; }
+    .week button b { font-size: 0.95rem; }
+    .toggle[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+    .days button { padding: 5px 9px; font-size: 0.8rem; }
+    details summary { cursor: pointer; font-size: 0.88rem; font-weight: 600; color: var(--muted); }
+    details .days { margin-top: 10px; }
+
+    dialog {
+      width: min(480px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto;
+      border: 0; border-radius: 24px; padding: 26px; color: var(--text);
+      background: linear-gradient(150deg, var(--bg-1), var(--bg-2)); box-shadow: 0 24px 70px rgba(10, 14, 12, 0.35);
+    }
+    dialog::backdrop { background: rgba(15, 20, 18, 0.5); }
+    dialog h2 { font-size: 1.6rem; margin-bottom: 6px; }
+    dialog .muted { margin-bottom: 18px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chips button { padding: 7px 12px; font-size: 0.86rem; }
+    .toast {
+      position: fixed; z-index: 10; left: 50%; bottom: 92px; transform: translateX(-50%);
+      max-width: calc(100vw - 32px); padding: 12px 18px; border-radius: 14px;
+      background: #1f2421; color: #fff; font-weight: 600; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    @media (max-width: 760px) {
+      .nav {
+        inset: auto 0 0 0; width: auto; flex-direction: row; justify-content: space-around;
+        padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+        background: var(--bg-2); border-top: 1px solid var(--line);
+      }
+      .nav button { flex: 1; padding: 6px 4px; }
+      .app { margin-left: 0; padding: 12px 12px 110px; }
+      .columns { grid-template-columns: minmax(0, 1fr); }
+      .hero { padding: 16px; border-radius: 22px; min-height: 440px; }
+      .chip-bar button { padding: 6px 9px; }
+      .stats { gap: 6px 22px; }
+      .stats strong { font-size: 1.5rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before { animation: none !important; transition: none !important; }
+    }
   </style>
 </head>
 <body>
+  <nav class="nav" id="nav" aria-label="Sections"></nav>
+
   <div class="app">
-    <header class="card row" style="justify-content: space-between;">
-      <div>
-        <h1 id="greeting">Annual Planner</h1>
-        <div class="muted" id="subtitle">Local-first • Stored on this Mac</div>
-      </div>
-      <div class="row">
-        <label class="muted" for="year-select" style="font-weight: 600;">Calendar</label>
-        <select id="year-select" aria-label="Select calendar year"></select>
-        <button id="export-btn" type="button">Export JSON</button>
-        <button id="open-setup-btn" type="button">Set up profile</button>
-      </div>
-    </header>
+    <div class="wrap">
+      <section id="hero" class="hero" aria-label="Today's garden">
+        <svg id="scene" class="scene" viewBox="0 0 1200 460" preserveAspectRatio="xMidYMax slice" role="img">
+          <defs>
+            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+              <stop class="s1" offset="0" /><stop class="s2" offset="0.8" />
+            </linearGradient>
+          </defs>
+          <rect width="1200" height="460" fill="url(#sky)" />
+          <g id="stars" class="stars"></g>
+          <circle class="sun" cx="780" cy="112" r="86" opacity="0.28" />
+          <circle class="sun" cx="780" cy="112" r="50" />
+          <g class="cloud">
+            <path d="M530 200a22 22 0 0 1 40-13 30 30 0 0 1 56 8 18 18 0 0 1 4 35h-96a16 16 0 0 1-4-30z" />
+            <path d="M960 190a18 18 0 0 1 33-10 25 25 0 0 1 46 7 15 15 0 0 1 3 28h-79a13 13 0 0 1-3-25z" />
+            <path d="M190 205a16 16 0 0 1 30-9 22 22 0 0 1 41 6 13 13 0 0 1 3 25h-71a12 12 0 0 1-3-22z" />
+          </g>
+          <path class="hill-1" d="M0 300Q160 205 350 275T720 250T1200 235V460H0Z" />
+          <path class="hill-2" d="M0 335Q200 275 420 315T840 305T1200 295V460H0Z" />
+          <g id="hill-blooms"></g>
+          <g id="tree"></g>
+          <path class="ground" d="M0 385Q300 352 600 376T1200 368V460H0Z" />
+          <g id="plants"></g>
+          <g id="butterflies" class="butterflies"></g>
+        </svg>
 
-    <section id="backup-banner" class="banner" hidden>
-      <div id="backup-banner-text"></div>
-      <div class="row">
-        <button id="banner-export-btn" class="primary" type="button">Save JSON copy</button>
-        <button id="banner-snooze-btn" type="button">Remind me later</button>
-      </div>
-    </section>
+        <div class="hero-top">
+          <div class="chip-bar">
+            <button id="prev-day" type="button" aria-label="Previous day">&lsaquo;</button>
+            <span id="date-label" aria-live="polite"></span>
+            <button id="next-day" type="button" aria-label="Next day">&rsaquo;</button>
+            <button id="go-today" type="button">Today</button>
+          </div>
+          <div class="chip-bar" id="time-picker" role="group" aria-label="Garden light"></div>
+        </div>
+        <h1 id="greeting"></h1>
+        <div class="word-line">
+          <label for="word-input" id="word-label"></label>
+          <input id="word-input" placeholder="choose a word" maxlength="40" autocomplete="off" />
+        </div>
+      </section>
 
-    <main class="card">
-      <h2 id="active-year-heading">Today</h2>
-      <p class="muted" id="word-display">Word of the year: not set yet</p>
-      <div class="row" style="margin-top: 12px;">
-        <button id="add-goal-btn" type="button">+ Add goal for selected year</button>
-        <span class="muted" id="goals-count">0 goals</span>
+      <div id="stats" class="stats">
+        <div><strong id="stat-done"></strong><span class="muted" id="stat-done-label"></span></div>
+        <div><strong id="stat-streak"></strong><span class="muted" id="stat-streak-label"></span></div>
+        <div><strong id="stat-blooms"></strong><span class="muted" id="stat-blooms-label"></span></div>
       </div>
-    </main>
-  </div>
 
-  <!-- Set up profile modal -->
-  <div id="setup-modal" class="modal-backdrop" aria-hidden="true">
-    <div class="card modal">
-      <h2 id="setup-modal-title">Set up profile</h2>
-      <p class="muted">Saved locally on your Mac. No account or cloud required.</p>
-      <form id="setup-form">
-        <div class="field">
-          <label for="profile-name">Your name</label>
-          <input id="profile-name" name="name" required placeholder="e.g. Alex" />
+      <section id="backup-banner" class="banner" hidden>
+        <div id="backup-banner-text"></div>
+        <div class="row wrap-row">
+          <button id="banner-export-btn" class="primary" type="button">Save a backup</button>
+          <button id="banner-snooze-btn" type="button">Remind me later</button>
         </div>
-        <div class="field">
-          <label for="profile-year">Calendar year</label>
-          <input id="profile-year" name="year" type="number" min="2024" max="2050" required />
-        </div>
-        <div class="field">
-          <label for="profile-word">Word of the year</label>
-          <input id="profile-word" name="word" placeholder="e.g. Steady" />
-        </div>
-        <div class="row" style="justify-content: space-between; margin-top: 14px;">
-          <button id="restore-trigger-btn" type="button">Restore from JSON backup</button>
-          <button class="primary" type="submit">Save profile</button>
-        </div>
-      </form>
-      <input id="restore-file-input" type="file" accept="application/json,.json" hidden />
+      </section>
+
+      <main id="view" class="stack"></main>
     </div>
   </div>
 
+  <dialog id="welcome" aria-labelledby="welcome-title">
+    <form id="welcome-form">
+      <h2 id="welcome-title">Plant your year</h2>
+      <p class="muted">Finish what you plan and your garden grows. Everything stays in this browser, with no account.</p>
+      <label class="field">Your name
+        <input id="welcome-name" autocomplete="given-name" placeholder="e.g. Alex" />
+      </label>
+      <label class="field">Year you're planning
+        <select id="welcome-year"></select>
+      </label>
+      <label class="field">One word for that year
+        <input id="welcome-word" maxlength="40" autocomplete="off" placeholder="e.g. Steady" />
+      </label>
+      <div class="field">Pick a few small habits
+        <div class="chips" id="welcome-habits"></div>
+      </div>
+      <div class="row wrap-row" style="justify-content: space-between;">
+        <button id="welcome-restore" type="button">Open a backup</button>
+        <button class="primary" type="submit">Start planning</button>
+      </div>
+    </form>
+  </dialog>
+
+  <input id="restore-file-input" type="file" accept="application/json,.json" hidden />
+  <div id="toast" class="toast" role="status" hidden></div>
+
   <script>
+    // ---------- Constants and small helpers ----------
     const STORAGE_KEY = 'annual_planner_state_v1';
     const BACKUP_REMINDER_DAYS = 14;
+    const BACKUP_SNOOZE_DAYS = 3;
     const MS_PER_DAY = 24 * 60 * 60 * 1000;
-    const CURRENT_YEAR = String(new Date().getFullYear());
+    const WATER_GOAL = 8;
+    const ALL_DAYS = [0, 1, 2, 3, 4, 5, 6];
+    const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const MOODS = ['Rough', 'Low', 'Okay', 'Good', 'Great'];
+    const LIGHTS = ['auto', 'dawn', 'day', 'sunset', 'night'];
+    const STARTER_HABITS = ['Move for 20 minutes', 'Read a few pages', 'Drink more water', 'Tidy for 5 minutes', 'Write one line', 'Lights out on time'];
 
+    const $ = (id) => document.getElementById(id);
+    const isPlainObject = (v) => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
+    const isYearKey = (y) => /^\d{4}$/.test(String(y));
+    const isDateKey = (k) => /^\d{4}-\d{2}-\d{2}$/.test(String(k));
+    const asText = (v, fallback = '') => (typeof v === 'string' ? v : fallback);
+    const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
+    const asCount = (v, max) => (Number.isInteger(v) ? clamp(v, 0, max) : 0);
+    const uid = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`);
+    const plural = (n, one, many) => (n === 1 ? one : many);
+
+    // Dates are local calendar days stored as YYYY-MM-DD; noon avoids daylight-saving edges.
+    const dateKey = (d = new Date()) =>
+      `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const parseKey = (key) => { const [y, m, d] = key.split('-').map(Number); return new Date(y, m - 1, d, 12); };
+    const addDays = (key, n) => { const d = parseKey(key); d.setDate(d.getDate() + n); return dateKey(d); };
+    const weekday = (key) => parseKey(key).getDay();
+    const currentYear = () => String(new Date().getFullYear());
+
+    // ---------- State ----------
     const emptyYearBucket = () => ({ word: '', goals: [] });
+    const emptyLog = () => ({ priority: { text: '', done: false }, todos: [], note: '', mood: 0, water: 0, habits: {} });
 
     const defaultState = () => ({
-      activeYear: CURRENT_YEAR,
+      activeYear: currentYear(),
       profile: { name: '', onboarded: false },
-      years: { [CURRENT_YEAR]: emptyYearBucket() },
+      settings: { light: 'auto' },
+      years: { [currentYear()]: emptyYearBucket() },
+      habits: [],
       dailyLogs: {}, // keyed by YYYY-MM-DD so entries work across every year
       visionBoard: [],
-      meta: { lastBackupAt: null, dismissedBackupBucket: null }
+      meta: { lastBackupAt: null, snoozedUntil: null }
     });
 
     function ensureYear(s, year) {
@@ -148,30 +384,153 @@
       return s;
     }
 
+    const objectsIn = (list) => (Array.isArray(list) ? list.filter(isPlainObject) : []);
+    const withId = (o) => (typeof o.id === 'string' && o.id ? o.id : uid());
+
+    const normalizeGoal = (g) => ({
+      ...g,
+      id: withId(g),
+      title: asText(g.title, 'Untitled goal'),
+      done: g.done === true,
+      steps: objectsIn(g.steps).map((st) => ({ ...st, id: withId(st), text: asText(st.text), done: st.done === true }))
+    });
+
+    const normalizeHabit = (h) => ({
+      ...h,
+      id: withId(h),
+      title: asText(h.title, 'Untitled habit'),
+      days: Array.isArray(h.days) ? ALL_DAYS.filter((d) => h.days.includes(d)) : [...ALL_DAYS],
+      createdOn: isDateKey(h.createdOn) ? h.createdOn : dateKey(),
+      archivedOn: isDateKey(h.archivedOn) ? h.archivedOn : null
+    });
+
+    function normalizeLog(log) {
+      const priority = isPlainObject(log.priority) ? log.priority : {};
+      return {
+        ...log,
+        priority: { text: asText(priority.text), done: priority.done === true },
+        todos: objectsIn(log.todos).map((t) => ({ ...t, id: withId(t), text: asText(t.text), done: t.done === true })),
+        note: asText(log.note),
+        mood: asCount(log.mood, MOODS.length),
+        water: asCount(log.water, WATER_GOAL),
+        habits: isPlainObject(log.habits) ? log.habits : {}
+      };
+    }
+
+    // Fill in missing or malformed fields so rendering can rely on the shape.
+    function normalizeState(raw) {
+      const base = defaultState();
+      const years = {};
+      for (const [year, bucket] of Object.entries(isPlainObject(raw.years) ? raw.years : {})) {
+        if (!isYearKey(year)) continue;
+        const b = isPlainObject(bucket) ? bucket : {};
+        years[year] = { ...b, word: asText(b.word), goals: objectsIn(b.goals).map(normalizeGoal) };
+      }
+      const dailyLogs = {};
+      for (const [key, log] of Object.entries(isPlainObject(raw.dailyLogs) ? raw.dailyLogs : {})) {
+        if (isDateKey(key) && isPlainObject(log)) dailyLogs[key] = normalizeLog(log);
+      }
+      const profile = { ...base.profile, ...(isPlainObject(raw.profile) ? raw.profile : {}) };
+      profile.name = asText(profile.name);
+      const settings = { ...base.settings, ...(isPlainObject(raw.settings) ? raw.settings : {}) };
+      if (!LIGHTS.includes(settings.light)) settings.light = 'auto';
+      const activeYear = isYearKey(raw.activeYear) ? String(raw.activeYear) : currentYear();
+      return ensureYear({
+        ...base,
+        ...raw,
+        activeYear,
+        profile,
+        settings,
+        years,
+        dailyLogs,
+        habits: objectsIn(raw.habits).map(normalizeHabit),
+        visionBoard: Array.isArray(raw.visionBoard) ? raw.visionBoard : [],
+        meta: { ...base.meta, ...(isPlainObject(raw.meta) ? raw.meta : {}) }
+      }, activeYear);
+    }
+
     function loadState() {
+      let raw = null;
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return defaultState();
         const parsed = JSON.parse(raw);
-        const merged = {
-          ...defaultState(),
-          ...parsed,
-          activeYear: CURRENT_YEAR, // always default to current calendar year on load
-          years: { ...(parsed.years || {}) },
-          meta: { ...defaultState().meta, ...(parsed.meta || {}) }
-        };
-        return ensureYear(merged, CURRENT_YEAR);
+        if (!isPlainObject(parsed)) throw new Error('Unexpected planner data');
+        // always default to current calendar year on load
+        return normalizeState({ ...parsed, activeYear: currentYear() });
       } catch {
+        if (raw) setAsideUnreadableData(raw);
         return defaultState();
       }
     }
 
-    function saveState(next) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-      state = next;
-      render();
+    // Move unreadable data to its own key so the next save cannot overwrite it.
+    function setAsideUnreadableData(raw) {
+      const key = `${STORAGE_KEY}_unreadable_${Date.now()}`;
+      try {
+        localStorage.setItem(key, raw);
+        localStorage.removeItem(STORAGE_KEY);
+        alert(`Your saved planner data could not be read, so the planner is starting fresh. The original was kept in this browser's local storage as "${key}". If you have a backup file, you can open it from Setup.`);
+      } catch {
+        alert('Your saved planner data could not be read, and a copy could not be made. Saving anything now will replace it.');
+      }
     }
 
+    // Returns false, leaving the previous state in place, if the browser refuses the write.
+    function saveState(next) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        return false;
+      }
+      state = next;
+      return true;
+    }
+
+    // Change a copy of the state, save it, then redraw. Text fields pass redraw: false while typing.
+    function update(change, { redraw = true } = {}) {
+      const next = structuredClone(state);
+      change(next);
+      const saved = saveState(next);
+      if (!saved) showToast('That change could not be saved. Your browser storage may be full.');
+      if (redraw) render(); else refreshProgress();
+      return saved;
+    }
+
+    const logFor = (key) => state.dailyLogs[key] || emptyLog();
+    const updateLog = (key, change, options) =>
+      update((s) => { s.dailyLogs[key] = s.dailyLogs[key] || emptyLog(); change(s.dailyLogs[key]); }, options);
+
+    // ---------- Progress ----------
+    const habitExistsOn = (h, key) => h.createdOn <= key && (!h.archivedOn || key < h.archivedOn);
+
+    // A ticked habit still counts if its schedule changes later, so past days keep their result.
+    const habitsFor = (key) => state.habits.filter((h) =>
+      habitExistsOn(h, key) && (h.days.includes(weekday(key)) || logFor(key).habits[h.id]));
+
+    function dayProgress(key) {
+      const log = logFor(key);
+      const checks = [
+        ...(log.priority.text.trim() ? [log.priority.done] : []),
+        ...log.todos.map((t) => t.done),
+        ...habitsFor(key).map((h) => Boolean(log.habits[h.id]))
+      ];
+      const done = checks.filter(Boolean).length;
+      return { done, total: checks.length, full: checks.length > 0 && done === checks.length };
+    }
+
+    function currentStreak() {
+      let key = dateKey();
+      if (!dayProgress(key).done) key = addDays(key, -1); // today can still be in progress
+      let streak = 0;
+      while (dayProgress(key).done) { streak += 1; key = addDays(key, -1); }
+      return streak;
+    }
+
+    const fullDays = (prefix) => Object.keys(state.dailyLogs)
+      .filter((k) => k.startsWith(prefix) && k <= dateKey() && dayProgress(k).full).length;
+
+    // ---------- Backup ----------
     async function requestPersistentStorage() {
       if (navigator.storage && typeof navigator.storage.persist === 'function') {
         try { await navigator.storage.persist(); } catch {}
@@ -179,167 +538,638 @@
     }
 
     function hasMeaningfulUserData(s) {
-      const hasGoals = Object.values(s.years || {}).some((y) => Array.isArray(y.goals) && y.goals.length > 0);
-      const hasLogs = s.dailyLogs && Object.keys(s.dailyLogs).length > 0;
-      const hasVision = Array.isArray(s.visionBoard) && s.visionBoard.length > 0;
-      return Boolean(s.profile?.onboarded && (hasGoals || hasLogs || hasVision));
+      const hasGoals = Object.values(s.years).some((y) => y.goals.length > 0);
+      return hasGoals || s.habits.length > 0 || Object.keys(s.dailyLogs).length > 0 || s.visionBoard.length > 0;
     }
 
     function getBackupReminderState(s, now = new Date()) {
-      if (!hasMeaningfulUserData(s)) return { show: false, daysSince: null, bucketKey: null };
-      const last = s.meta?.lastBackupAt ? new Date(s.meta.lastBackupAt) : null;
+      if (!hasMeaningfulUserData(s)) return { show: false, daysSince: null };
+      const last = s.meta.lastBackupAt ? new Date(s.meta.lastBackupAt) : null;
       const valid = last && !Number.isNaN(last.getTime());
       const daysSince = valid ? Math.floor((now.getTime() - last.getTime()) / MS_PER_DAY) : null;
-      const bucketKey = valid ? last.toISOString().slice(0, 10) : 'never';
       const isDue = daysSince === null || daysSince >= BACKUP_REMINDER_DAYS;
-      const dismissed = s.meta?.dismissedBackupBucket === bucketKey;
-      return { show: isDue && !dismissed, daysSince, bucketKey };
+      const snoozed = Boolean(s.meta.snoozedUntil) && now < new Date(s.meta.snoozedUntil);
+      return { show: isDue && !snoozed, daysSince };
     }
 
     function exportPlannerBackup() {
       const exportedAt = new Date().toISOString();
-      const payload = { version: 1, exportedAt, data: state };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const data = { ...state, meta: { ...state.meta, lastBackupAt: exportedAt, snoozedUntil: null } };
+      const blob = new Blob([JSON.stringify({ version: 1, exportedAt, data }, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `annual-planner-backup-${exportedAt.slice(0, 10)}.json`;
+      a.download = `annual-planner-backup-${dateKey()}.json`;
       a.click();
-      URL.revokeObjectURL(url);
-
-      saveState({
-        ...state,
-        meta: { ...state.meta, lastBackupAt: exportedAt, dismissedBackupBucket: null }
-      });
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+      update((s) => { s.meta = data.meta; });
     }
 
     async function restoreFromFile(file) {
       if (!file) return;
+      let parsed;
       try {
-        const parsed = JSON.parse(await file.text());
-        const candidate = parsed && parsed.data && typeof parsed.data === 'object' ? parsed.data : parsed;
-        if (!candidate || typeof candidate !== 'object' || !candidate.profile) {
-          alert('That file does not look like a valid Annual Planner backup.');
-          return;
-        }
-        if (!confirm('Replace current local planner data with this backup?')) return;
-        const restored = ensureYear({
-          ...defaultState(),
-          ...candidate,
-          activeYear: candidate.activeYear || CURRENT_YEAR,
-          profile: { ...candidate.profile, onboarded: true },
-          years: { ...(candidate.years || {}) },
-          meta: { ...defaultState().meta, ...(candidate.meta || {}) }
-        }, candidate.activeYear || CURRENT_YEAR);
-        saveState(restored);
-        closeSetupModal();
+        parsed = JSON.parse(await file.text());
       } catch {
-        alert('Could not read that JSON file.');
+        alert('That file could not be read. Choose a file that starts with "annual-planner-backup".');
+        return;
       }
+      // Validate everything before touching the data already in storage.
+      const candidate = isPlainObject(parsed?.data) ? parsed.data : parsed;
+      const looksValid = isPlainObject(candidate)
+        && isPlainObject(candidate.profile)
+        && isPlainObject(candidate.years)
+        && Object.keys(candidate.years).every(isYearKey);
+      if (!looksValid) {
+        alert('That file does not look like a valid Annual Planner backup.');
+        return;
+      }
+      if (!confirm('Open this backup? It will replace everything in your planner on this device.')) return;
+      const restored = normalizeState(candidate);
+      restored.profile.onboarded = true;
+      if (!saveState(restored)) {
+        alert('The backup could not be saved. Your existing planner data was not changed.');
+        return;
+      }
+      if ($('welcome').open) $('welcome').close();
+      render();
+      showToast('Your backup is open.');
     }
 
+    // ---------- DOM helpers ----------
+    const PROPS = new Set(['value', 'checked', 'disabled', 'selected', 'open']);
+
+    // Builds elements with text nodes only, so user text is never parsed as HTML.
+    function h(tag, props = {}, ...children) {
+      const el = document.createElement(tag);
+      for (const [name, value] of Object.entries(props)) {
+        if (value === undefined || value === null) continue;
+        if (name.startsWith('on')) el.addEventListener(name.slice(2), value);
+        else if (PROPS.has(name)) el[name] = value;
+        else el.setAttribute(name, value);
+      }
+      el.append(...children.flat().filter((c) => c !== null && c !== undefined && c !== false));
+      return el;
+    }
+
+    // Icons are fixed markup from this file, never user data.
+    const ICONS = {
+      today: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/>',
+      goals: '<path d="M12 21v-9M12 12C12 7 8 5 4 5c0 5 3 7 8 7ZM12 14c0-4 3-6 8-6 0 4-3 6-8 6Z"/>',
+      habits: '<path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6"/>',
+      setup: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+      close: '<path d="M6 6l12 12M18 6 6 18"/>',
+      glass: '<path class="fill" d="M6.5 9h11L16 20H8Z" stroke="none"/><path d="M5 4h14l-2 17H7Z"/>'
+    };
+    function icon(name, body = ICONS[name]) {
+      const t = document.createElement('template');
+      t.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+      return t.content.firstChild;
+    }
+    const face = (level) => icon(null, `<circle cx="12" cy="12" r="9"/><path d="M9 9.6v.2M15 9.6v.2M8.2 ${15.8 - level * 0.45}Q12 ${11.4 + level * 1.9} 15.8 ${15.8 - level * 0.45}"/>`);
+
+    const removeButton = (id, label, onclick) =>
+      h('button', { id, type: 'button', class: 'icon', 'aria-label': label, onclick }, icon('close'));
+
+    // Text that saves as you type. Clearing it calls onempty, or puts the saved text back.
+    function editableText({ id, label, value, cls = '', onsave, onempty }) {
+      return h('input', {
+        id, value, class: `plain grow ${cls}`, 'aria-label': label, autocomplete: 'off',
+        oninput: (e) => { if (e.target.value.trim()) onsave(e.target.value); },
+        onchange: (e) => { if (!e.target.value.trim()) (onempty || render)(); }
+      });
+    }
+
+    function addForm({ id, placeholder, onadd }) {
+      return h('form', {
+        class: 'row',
+        onsubmit: (e) => {
+          e.preventDefault();
+          const input = e.target.querySelector('input');
+          const text = input.value.trim();
+          if (!text) return;
+          input.value = '';
+          if (!onadd(text)) $(id).value = text; // keep the text if it could not be saved
+          $(id).focus();
+        }
+      },
+      h('input', { id, 'data-draft': '', class: 'grow', placeholder, 'aria-label': placeholder, autocomplete: 'off' }),
+      h('button', { type: 'submit', class: 'primary' }, 'Add'));
+    }
+
+    let toastTimer;
+    function showToast(message) {
+      $('toast').textContent = message;
+      $('toast').hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { $('toast').hidden = true; }, 5000);
+    }
+
+    // ---------- Garden ----------
+    const PLANT_COUNT = 15;
+    const PETALS = ['#e58ba0', '#fff4ec', '#f3b27a', '#b79ad6', '#d9627c', '#f7cf72'];
+
+    function svg(tag, attrs = {}, ...children) {
+      const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const [name, value] of Object.entries(attrs)) el.setAttribute(name, value);
+      el.append(...children);
+      return el;
+    }
+    const spread = (i, ratio) => (i * ratio) % 1; // even, repeatable scatter
+
+    function flowerHead(kind, color) {
+      const petals = (n, attrs) => Array.from({ length: n }, (_, i) =>
+        svg('ellipse', { ...attrs, fill: color, transform: `rotate(${(360 / n) * i})` }));
+      if (kind === 0) return [...petals(9, { cx: 0, cy: -13, rx: 5.5, ry: 11 }), svg('circle', { r: 7, fill: '#e9a94b' })];
+      if (kind === 1) return [
+        svg('path', { d: 'M-15 6C-19-12-14-22-13-26L-5-14 0-29 5-14 13-26C14-22 19-12 15 6 9 15-9 15-15 6Z', fill: color }),
+        svg('path', { d: 'M0-20C7-10 7 4 0 12-7 4-7-10 0-20Z', fill: '#fff', opacity: 0.25 })
+      ];
+      if (kind === 2) return [...petals(5, { cx: 0, cy: -10, rx: 11, ry: 12 }), svg('circle', { r: 6, fill: '#5d4050' })];
+      return Array.from({ length: 9 }, (_, i) =>
+        svg('ellipse', { cx: i % 2 ? 5 : -5, cy: 10 - i * 6, rx: 6, ry: 5, fill: color }));
+    }
+
+    function buildGarden() {
+      for (let i = 0; i < 40; i += 1) {
+        $('stars').append(svg('circle', { cx: 1200 * spread(i + 1, 0.618), cy: 14 + 210 * spread(i + 1, 0.377), r: i % 4 ? 1.4 : 2.3 }));
+      }
+      for (let i = 0; i < 31; i += 1) {
+        const x = 385 + 430 * spread(i + 1, 0.618);
+        $('hill-blooms').append(svg('g', { class: 'hill-bloom', transform: `translate(${x} ${332 + 32 * spread(i + 1, 0.377)})` },
+          svg('circle', { r: 5, fill: PETALS[i % PETALS.length] }), svg('circle', { r: 1.8, fill: '#fff' })));
+      }
+
+      $('tree').append(
+        svg('path', { class: 'trunk', 'stroke-width': 18, d: 'M1040 385C1046 340 1034 310 1042 262' }),
+        svg('path', { class: 'trunk', 'stroke-width': 9, d: 'M1040 318Q1012 296 1000 264M1041 300Q1070 284 1084 256' }));
+      [[1000, 240, 42], [1046, 208, 54], [1094, 238, 40], [1046, 252, 40]].forEach(([cx, cy, r], i) =>
+        $('tree').append(svg('circle', { cx, cy, r, fill: ['#efb4c0', '#f4c6cf', '#eaa5b4', '#f1bcc7'][i] })));
+
+      // Blooming order hops across the bed (rank), so phones, which only show the middle, still
+      // see progress all the way to the end. Drawn back to front.
+      Array.from({ length: PLANT_COUNT }, (_, i) => ({
+        i,
+        x: 70 + (1060 / (PLANT_COUNT - 1)) * i + 22 * (spread(i + 1, 0.618) - 0.5),
+        y: 402 + 44 * spread(i + 1, 0.41),
+        rank: (i * 4) % PLANT_COUNT
+      }))
+        .sort((a, b) => a.y - b.y)
+        .forEach(({ i, x, y, rank }) => {
+          const height = 66 + 46 * spread(i + 1, 0.73);
+          const lean = 10 * (spread(i + 1, 0.55) - 0.5);
+          const plant = svg('g', { class: 'plant', 'data-rank': rank },
+            svg('path', { class: 'stem', d: `M0 0Q${-lean} ${-height / 2} ${lean} ${-height}` }),
+            svg('path', { class: 'leaf', d: 'M0-14C-10-34-28-36-34-34-32-20-18-10 0-14Z' }),
+            svg('path', { class: 'leaf', d: 'M0-22C8-42 24-46 31-44 30-30 18-18 0-22Z' }),
+            svg('g', { transform: `translate(${lean} ${-height})` },
+              svg('g', { class: 'bloom' }, ...flowerHead(i % 4, PETALS[(i * 5 + 2) % PETALS.length]))));
+          $('plants').append(svg('g', { transform: `translate(${x} ${y})` }, plant));
+        });
+
+      [[540, 262, '#f3b27a'], [672, 238, '#b79ad6'], [604, 286, '#e58ba0']].forEach(([x, y, fill]) =>
+        $('butterflies').append(svg('g', { class: 'butterfly' },
+          svg('g', { transform: `translate(${x} ${y})`, fill },
+            svg('ellipse', { cx: -7, cy: -3, rx: 8, ry: 6, transform: 'rotate(28)' }),
+            svg('ellipse', { cx: 7, cy: -3, rx: 8, ry: 6, transform: 'rotate(-28)' }),
+            svg('rect', { x: -1.2, y: -7, width: 2.4, height: 13, rx: 1.2, fill: '#4a3b3f' })))));
+    }
+
+    function lightNow() {
+      if (state.settings.light !== 'auto') return state.settings.light;
+      const hour = new Date().getHours();
+      if (hour >= 5 && hour < 8) return 'dawn';
+      if (hour >= 8 && hour < 17) return 'day';
+      if (hour >= 17 && hour < 20) return 'sunset';
+      return 'night';
+    }
+
+    function applyLight() {
+      const light = lightNow();
+      document.documentElement.dataset.time = light;
+      document.querySelector('meta[name="theme-color"]').content =
+        { dawn: '#f5e6e8', day: '#f5e6e8', sunset: '#f8e0d6', night: '#17211f' }[light];
+    }
+
+    // ---------- Views ----------
     let state = loadState();
+    let view = 'today';
+    let lastToday = dateKey();
+    let viewDate = lastToday;
 
-    const setupModal = document.getElementById('setup-modal');
-    const yearSelect = document.getElementById('year-select');
+    const VIEWS = {
+      today: { label: 'Today', draw: drawToday },
+      goals: { label: 'Goals', draw: drawGoals },
+      habits: { label: 'Habits', draw: drawHabits },
+      setup: { label: 'Setup', draw: drawSetup }
+    };
 
-    function populateYearOptions() {
-      const existing = Object.keys(state.years);
-      const defaults = [CURRENT_YEAR, String(Number(CURRENT_YEAR) + 1)];
-      const years = Array.from(new Set([...defaults, ...existing])).sort();
-      yearSelect.innerHTML = years
-        .map((y) => `<option value="${y}" ${y === state.activeYear ? 'selected' : ''}>${y}</option>`)
-        .join('');
+    const card = (title, ...children) => h('section', { class: 'card' }, h('h2', {}, title), ...children);
+    const pageHead = (title, ...children) => h('header', { class: 'page-head' }, h('h1', {}, title), ...children);
+
+    function setWord(year, word) {
+      update((s) => { ensureYear(s, year).years[year].word = word; }, { redraw: false });
     }
 
-    function openSetupModal() {
-      const active = state.years[state.activeYear] || emptyYearBucket();
-      document.getElementById('profile-name').value = state.profile.name || '';
-      document.getElementById('profile-year').value = state.activeYear;
-      document.getElementById('profile-word').value = active.word || '';
-      setupModal.classList.add('open');
-      setupModal.setAttribute('aria-hidden', 'false');
+    function drawToday() {
+      const key = viewDate;
+      const log = logFor(key);
+      const isFuture = key > dateKey();
+      const habits = habitsFor(key);
+
+      const priorityCheck = h('input', {
+        id: 'priority-done', type: 'checkbox', checked: log.priority.done, 'aria-label': 'Priority done',
+        disabled: !log.priority.text.trim(),
+        onchange: (e) => updateLog(key, (l) => { l.priority.done = e.target.checked; })
+      });
+
+      return [h('div', { class: 'columns' },
+        h('div', { class: 'stack' },
+          card('Top priority',
+            h('div', { class: `row ${log.priority.done ? 'done' : ''}` }, priorityCheck,
+              h('input', {
+                id: 'priority-text', class: 'plain big grow', value: log.priority.text, autocomplete: 'off',
+                placeholder: 'The one thing that matters most', 'aria-label': 'Top priority',
+                oninput: (e) => {
+                  const empty = !e.target.value.trim();
+                  priorityCheck.disabled = empty;
+                  if (empty) priorityCheck.checked = false;
+                  updateLog(key, (l) => {
+                    l.priority.text = e.target.value;
+                    if (empty) l.priority.done = false;
+                  }, { redraw: false });
+                }
+              }))),
+          card('To do',
+            log.todos.map((t) => h('div', { class: `row item ${t.done ? 'done' : ''}` },
+              h('input', {
+                id: `todo-${t.id}`, type: 'checkbox', checked: t.done, 'aria-label': `Done: ${t.text}`,
+                onchange: (e) => updateLog(key, (l) => { l.todos.find((x) => x.id === t.id).done = e.target.checked; })
+              }),
+              editableText({
+                id: `todo-text-${t.id}`, label: 'To-do', value: t.text,
+                onsave: (text) => updateLog(key, (l) => { l.todos.find((x) => x.id === t.id).text = text; }, { redraw: false }),
+                onempty: () => updateLog(key, (l) => { l.todos = l.todos.filter((x) => x.id !== t.id); })
+              }),
+              removeButton(`todo-remove-${t.id}`, `Remove ${t.text}`,
+                () => updateLog(key, (l) => { l.todos = l.todos.filter((x) => x.id !== t.id); })))),
+            addForm({
+              id: 'new-todo', placeholder: 'Add a to-do',
+              onadd: (text) => updateLog(key, (l) => { l.todos.push({ id: uid(), text, done: false }); })
+            })),
+          card('Note',
+            h('textarea', {
+              id: 'day-note', value: log.note, placeholder: 'A line about the day', 'aria-label': 'Note',
+              oninput: (e) => updateLog(key, (l) => { l.note = e.target.value; }, { redraw: false })
+            }))),
+        h('div', { class: 'stack' },
+          card('Habits',
+            habits.map((hb) => {
+              const done = Boolean(log.habits[hb.id]);
+              return h('label', { class: `check item ${done ? 'done' : ''}` },
+                h('input', {
+                  id: `habit-${hb.id}`, type: 'checkbox', checked: done, disabled: isFuture,
+                  onchange: () => toggleHabit(hb.id, key)
+                }),
+                h('span', {}, hb.title));
+            }),
+            !habits.length && h('p', { class: 'muted' }, 'No habits for this day.'),
+            h('button', { id: 'manage-habits', type: 'button', style: 'margin-top: 10px;', onclick: () => go('habits') },
+              state.habits.length ? 'Manage habits' : 'Add a habit')),
+          card('How was it?',
+            h('div', { class: 'faces' }, MOODS.map((label, i) => h('button', {
+              id: `mood-${i + 1}`, type: 'button', title: label, 'aria-label': label, 'aria-pressed': String(log.mood === i + 1),
+              onclick: () => updateLog(key, (l) => { l.mood = l.mood === i + 1 ? 0 : i + 1; })
+            }, face(i))))),
+          card('Water',
+            h('div', { class: 'glasses' }, Array.from({ length: WATER_GOAL }, (_, i) => h('button', {
+              id: `water-${i + 1}`, type: 'button', 'aria-label': `${i + 1} ${plural(i + 1, 'glass', 'glasses')}`,
+              'aria-pressed': String(i < log.water),
+              onclick: () => updateLog(key, (l) => { l.water = l.water === i + 1 ? i : i + 1; })
+            }, icon('glass')))),
+            h('p', { class: 'muted', style: 'margin-top: 8px;' }, `${log.water} of ${WATER_GOAL} glasses`))))];
     }
 
-    function closeSetupModal() {
-      setupModal.classList.remove('open');
-      setupModal.setAttribute('aria-hidden', 'true');
+    function toggleHabit(id, key) {
+      updateLog(key, (l) => { if (l.habits[id]) delete l.habits[id]; else l.habits[id] = true; });
     }
 
-    function render() {
-      populateYearOptions();
-      const active = state.years[state.activeYear] || emptyYearBucket();
-      const name = state.profile.name?.trim();
-      document.getElementById('greeting').textContent = name ? `Hi, ${name}` : 'Annual Planner';
-      document.getElementById('active-year-heading').textContent = `${state.activeYear} Calendar`;
-      document.getElementById('word-display').textContent =
-        `Word for ${state.activeYear}: ${active.word?.trim() || 'not set yet'}`;
-      document.getElementById('goals-count').textContent = `${active.goals.length} goals in ${state.activeYear}`;
+    function yearChoices() {
+      const now = Number(currentYear());
+      const nearby = Array.from({ length: 7 }, (_, i) => String(now - 1 + i));
+      return [...new Set([...nearby, ...Object.keys(state.years)])].sort();
+    }
+
+    function drawGoals() {
+      const year = state.activeYear;
+      const { goals, word } = state.years[year];
+      const changeGoal = (id, change, options) =>
+        update((s) => change(s.years[year].goals.find((g) => g.id === id)), options);
+
+      const goalCard = (g) => {
+        const doneSteps = g.steps.filter((st) => st.done).length;
+        const percent = g.done ? 100 : g.steps.length ? Math.round((doneSteps / g.steps.length) * 100) : 0;
+        return h('section', { class: 'card', 'aria-label': g.title },
+          h('div', { class: `row ${g.done ? 'done' : ''}` },
+            h('input', {
+              id: `goal-${g.id}`, type: 'checkbox', checked: g.done, 'aria-label': `Goal reached: ${g.title}`,
+              onchange: (e) => changeGoal(g.id, (x) => { x.done = e.target.checked; })
+            }),
+            editableText({
+              id: `goal-title-${g.id}`, label: 'Goal', value: g.title, cls: 'big',
+              onsave: (text) => changeGoal(g.id, (x) => { x.title = text; }, { redraw: false })
+            }),
+            removeButton(`goal-remove-${g.id}`, `Remove goal ${g.title}`, () => {
+              if (!confirm(`Remove "${g.title}"${g.steps.length ? ' and its steps' : ''}?`)) return;
+              update((s) => { s.years[year].goals = s.years[year].goals.filter((x) => x.id !== g.id); });
+            })),
+          h('div', { class: 'bar', role: 'progressbar', 'aria-label': 'Goal progress', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': percent },
+            h('span', { style: `width: ${percent}%` })),
+          h('p', { class: 'muted' }, g.done ? 'Reached' : g.steps.length
+            ? `${doneSteps} of ${g.steps.length} ${plural(g.steps.length, 'step', 'steps')} done` : 'Break it into small steps'),
+          g.steps.map((st) => h('div', { class: `row item ${st.done ? 'done' : ''}` },
+            h('input', {
+              id: `step-${st.id}`, type: 'checkbox', checked: st.done, 'aria-label': `Done: ${st.text}`,
+              onchange: (e) => changeGoal(g.id, (x) => { x.steps.find((y) => y.id === st.id).done = e.target.checked; })
+            }),
+            editableText({
+              id: `step-text-${st.id}`, label: 'Step', value: st.text,
+              onsave: (text) => changeGoal(g.id, (x) => { x.steps.find((y) => y.id === st.id).text = text; }, { redraw: false }),
+              onempty: () => changeGoal(g.id, (x) => { x.steps = x.steps.filter((y) => y.id !== st.id); })
+            }),
+            removeButton(`step-remove-${st.id}`, `Remove step ${st.text}`,
+              () => changeGoal(g.id, (x) => { x.steps = x.steps.filter((y) => y.id !== st.id); })))),
+          h('div', { style: 'margin-top: 10px;' }, addForm({
+            id: `new-step-${g.id}`, placeholder: 'Add a step',
+            onadd: (text) => changeGoal(g.id, (x) => { x.steps.push({ id: uid(), text, done: false }); })
+          })));
+      };
+
+      return [
+        pageHead('Goals',
+          h('label', { class: 'row' }, h('span', { class: 'muted' }, 'Year'),
+            h('select', {
+              id: 'year-select',
+              onchange: (e) => update((s) => { s.activeYear = e.target.value; ensureYear(s, s.activeYear); })
+            }, yearChoices().map((y) => h('option', { value: y, selected: y === year }, y))))),
+        h('div', { class: 'columns' },
+          h('div', { class: 'stack' },
+            goals.map(goalCard),
+            !goals.length && h('section', { class: 'card' }, h('p', { class: 'muted' }, `No goals for ${year} yet. Add your first one.`))),
+          h('div', { class: 'stack' },
+            card('New goal', addForm({
+              id: 'new-goal', placeholder: `What do you want from ${year}?`,
+              onadd: (title) => update((s) => { s.years[year].goals.push({ id: uid(), title, done: false, steps: [] }); })
+            })),
+            card(`Word for ${year}`, h('input', {
+              id: 'goals-word', value: word, maxlength: 40, placeholder: 'Choose a word', 'aria-label': `Word for ${year}`, autocomplete: 'off',
+              oninput: (e) => setWord(year, e.target.value)
+            }))))
+      ];
+    }
+
+    function drawHabits() {
+      const today = dateKey();
+      const week = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6));
+      const monthDays = Array.from({ length: parseKey(today).getDate() }, (_, i) => addDays(today, -i));
+      const changeHabit = (id, change, options) => update((s) => change(s.habits.find((x) => x.id === id)), options);
+
+      const habitCard = (hb) => {
+        const counted = monthDays.filter((k) => habitExistsOn(hb, k) && (hb.days.includes(weekday(k)) || logFor(k).habits[hb.id]));
+        const done = counted.filter((k) => logFor(k).habits[hb.id]).length;
+        return h('section', { class: 'card', 'aria-label': hb.title },
+          h('div', { class: 'row' },
+            editableText({
+              id: `habit-title-${hb.id}`, label: 'Habit', value: hb.title, cls: 'big',
+              onsave: (text) => changeHabit(hb.id, (x) => { x.title = text; }, { redraw: false })
+            }),
+            removeButton(`habit-remove-${hb.id}`, `Remove habit ${hb.title}`, () => {
+              if (!confirm(`Stop tracking "${hb.title}"? Earlier days keep their history.`)) return;
+              changeHabit(hb.id, (x) => { x.archivedOn = today; });
+            })),
+          h('div', { class: 'week', role: 'group', 'aria-label': 'Last 7 days' }, week.map((k) => h('button', {
+            id: `week-${hb.id}-${k}`, type: 'button', class: 'toggle', disabled: !habitExistsOn(hb, k),
+            'aria-pressed': String(Boolean(logFor(k).habits[hb.id])),
+            'aria-label': parseKey(k).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }),
+            onclick: () => toggleHabit(hb.id, k)
+          }, h('span', {}, DAY_NAMES[weekday(k)]), h('b', {}, String(parseKey(k).getDate()))))),
+          h('p', { class: 'muted', style: 'margin-bottom: 8px;' }, `${done} of ${counted.length} ${plural(counted.length, 'day', 'days')} this month`),
+          h('details', { id: `schedule-${hb.id}`, 'data-keep-open': '' },
+            h('summary', {}, hb.days.length === 7 ? 'Every day' : hb.days.map((d) => DAY_NAMES[d]).join(', ')),
+            h('div', { class: 'row wrap-row days', role: 'group', 'aria-label': 'Repeat on' }, ALL_DAYS.map((d) => h('button', {
+              id: `repeat-${hb.id}-${d}`, type: 'button', class: 'toggle', 'aria-pressed': String(hb.days.includes(d)),
+              onclick: () => changeHabit(hb.id, (x) => {
+                const days = x.days.includes(d) ? x.days.filter((n) => n !== d) : [...x.days, d].sort();
+                if (days.length) x.days = days; // a habit always needs at least one day
+              })
+            }, DAY_NAMES[d])))));
+      };
+
+      const active = state.habits.filter((hb) => !hb.archivedOn);
+      return [
+        pageHead('Habits'),
+        card('New habit', addForm({
+          id: 'new-habit', placeholder: 'Add a small habit',
+          onadd: (title) => update((s) => { s.habits.push(normalizeHabit({ title })); })
+        })),
+        active.map(habitCard),
+        !active.length && h('section', { class: 'card' }, h('p', { class: 'muted' }, 'No habits yet. Start with one that takes five minutes.'))
+      ].flat();
+    }
+
+    function drawSetup() {
+      const last = state.meta.lastBackupAt ? new Date(state.meta.lastBackupAt) : null;
+      const lastText = last && !Number.isNaN(last.getTime())
+        ? `Last backup: ${last.toLocaleDateString(undefined, { dateStyle: 'long' })}.` : 'You have not saved a backup yet.';
+      return [
+        pageHead('Setup'),
+        card('You', h('label', { class: 'field' }, 'Your name', h('input', {
+          id: 'profile-name', value: state.profile.name, placeholder: 'e.g. Alex', autocomplete: 'given-name',
+          oninput: (e) => update((s) => { s.profile.name = e.target.value; }, { redraw: false })
+        }))),
+        card('Backup',
+          h('p', { style: 'margin-bottom: 6px;' }, 'Your planner is saved only in this browser on this device. Keep a copy somewhere safe, or use one to move to another device.'),
+          h('p', { class: 'muted', style: 'margin-bottom: 14px;' }, lastText),
+          h('div', { class: 'row wrap-row' },
+            h('button', { id: 'export-btn', type: 'button', class: 'primary', onclick: exportPlannerBackup }, 'Save a backup'),
+            h('button', { id: 'restore-btn', type: 'button', onclick: () => $('restore-file-input').click() }, 'Open a backup')))
+      ];
+    }
+
+    // ---------- Rendering ----------
+    function greetingText() {
+      if (viewDate < dateKey()) return 'Looking back';
+      if (viewDate > dateKey()) return 'Planning ahead';
+      const hour = new Date().getHours();
+      const hello = hour < 5 ? 'Good night' : hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+      const name = state.profile.name.trim();
+      return name ? `${hello}, ${name}` : hello;
+    }
+
+    function drawHero() {
+      const year = viewDate.slice(0, 4);
+      const word = state.years[year]?.word || '';
+      $('date-label').textContent = parseKey(viewDate).toLocaleDateString(undefined, {
+        weekday: 'short', month: 'short', day: 'numeric', ...(year === currentYear() ? {} : { year: 'numeric' })
+      });
+      $('go-today').hidden = viewDate === dateKey();
+      $('greeting').textContent = greetingText();
+      $('word-label').textContent = `My word for ${year} is`;
+      if ($('word-input').value !== word) $('word-input').value = word;
+      for (const b of $('time-picker').children) b.setAttribute('aria-pressed', String(b.dataset.light === state.settings.light));
+    }
+
+    // Everything that depends on progress but must not disturb a field being typed in.
+    function refreshProgress() {
+      const { done, total, full } = dayProgress(viewDate);
+      const growth = total ? done / total : 0;
+      const year = viewDate.slice(0, 4);
+      const streak = currentStreak();
+      const blooms = fullDays(year);
+
+      $('stat-done').textContent = total ? `${done} of ${total}` : '0';
+      $('stat-done-label').textContent = viewDate === dateKey() ? 'done today' : 'done this day';
+      $('stat-streak').textContent = streak;
+      $('stat-streak-label').textContent = `${plural(streak, 'day', 'days')} in a row`;
+      $('stat-blooms').textContent = blooms;
+      $('stat-blooms-label').textContent = `full ${plural(blooms, 'bloom', 'blooms')} in ${year}`;
+
+      for (const plant of document.querySelectorAll('.plant')) {
+        plant.style.setProperty('--g', clamp(growth * PLANT_COUNT - Number(plant.dataset.rank), 0, 1));
+      }
+      const monthBlooms = fullDays(viewDate.slice(0, 7));
+      [...$('hill-blooms').children].forEach((el, i) => el.classList.toggle('on', i < monthBlooms));
+      $('butterflies').classList.toggle('on', full);
+      $('scene').setAttribute('aria-label', `Garden, ${Math.round(growth * 100)}% in bloom`);
 
       const reminder = getBackupReminderState(state);
-      const banner = document.getElementById('backup-banner');
-      banner.hidden = !reminder.show;
-      if (reminder.show) {
-        document.getElementById('backup-banner-text').textContent =
-          reminder.daysSince === null
-            ? 'Backup tip: Save a local JSON copy of your planner so you can restore it anytime.'
-            : `It’s been ${reminder.daysSince} days since your last backup — save a JSON copy.`;
+      $('backup-banner').hidden = view !== 'today' || !reminder.show;
+      $('backup-banner-text').textContent = reminder.daysSince === null
+        ? 'Save a backup file so you can get your planner back if this browser is ever cleared.'
+        : `It’s been ${reminder.daysSince} days since your last backup. Save a new one to keep your planner safe.`;
+    }
+
+    // Redraws the current view, keeping focus, unsent text and open sections as they were.
+    function render() {
+      const active = document.activeElement;
+      const focus = active?.id && active !== document.body
+        ? { id: active.id, start: active.selectionStart, end: active.selectionEnd } : null;
+      const drafts = [...document.querySelectorAll('[data-draft]')].map((el) => [el.id, el.value]);
+      const open = [...document.querySelectorAll('[data-keep-open]')].filter((el) => el.open).map((el) => el.id);
+
+      applyLight();
+      $('hero').hidden = $('stats').hidden = view !== 'today';
+      if (view === 'today') drawHero();
+      for (const b of $('nav').children) {
+        if (b.dataset.view === view) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+      }
+      $('view').replaceChildren(...VIEWS[view].draw().filter(Boolean));
+      refreshProgress();
+
+      for (const [id, value] of drafts) if ($(id)) $(id).value = value;
+      for (const id of open) if ($(id)) $(id).open = true;
+      const target = focus && $(focus.id);
+      if (target && target !== document.activeElement) {
+        target.focus({ preventScroll: true });
+        if (typeof focus.start === 'number' && target.setSelectionRange) target.setSelectionRange(focus.start, focus.end);
       }
     }
 
-    yearSelect.addEventListener('change', (e) => {
-      const selectedYear = e.target.value;
-      saveState(ensureYear({ ...state, activeYear: selectedYear }, selectedYear));
-    });
+    function go(next) {
+      view = next;
+      render();
+      window.scrollTo(0, 0);
+    }
 
-    document.getElementById('open-setup-btn').addEventListener('click', openSetupModal);
-    document.getElementById('setup-form').addEventListener('submit', (e) => {
+    function showDate(key) {
+      viewDate = key;
+      render();
+    }
+
+    // ---------- Welcome ----------
+    function openWelcome() {
+      const now = Number(currentYear());
+      const suggested = new Date().getMonth() === 11 ? now + 1 : now; // in December, plan next year
+      $('welcome-year').replaceChildren(...[now, now + 1].map((y) =>
+        h('option', { value: String(y), selected: y === suggested }, String(y))));
+      $('welcome-habits').replaceChildren(...STARTER_HABITS.map((title) => h('button', {
+        type: 'button', class: 'toggle', 'aria-pressed': 'false',
+        onclick: (e) => e.target.setAttribute('aria-pressed', String(e.target.getAttribute('aria-pressed') !== 'true'))
+      }, title)));
+      $('welcome').showModal();
+    }
+
+    $('welcome-form').addEventListener('submit', (e) => {
       e.preventDefault();
-      const selectedYear = String(document.getElementById('profile-year').value || CURRENT_YEAR);
-      const word = document.getElementById('profile-word').value.trim();
-      const next = ensureYear({
-        ...state,
-        activeYear: selectedYear,
-        profile: {
-          ...state.profile,
-          name: document.getElementById('profile-name').value.trim(),
-          onboarded: true
-        }
-      }, selectedYear);
-      next.years[selectedYear] = { ...next.years[selectedYear], word };
-      saveState(next);
-      closeSetupModal();
+      const year = $('welcome-year').value;
+      const picked = [...$('welcome-habits').querySelectorAll('[aria-pressed="true"]')].map((b) => b.textContent);
+      const saved = update((s) => {
+        ensureYear(s, year);
+        s.activeYear = year;
+        s.profile = { ...s.profile, name: $('welcome-name').value.trim(), onboarded: true };
+        s.years[year].word = $('welcome-word').value.trim();
+        s.habits.push(...picked.map((title) => normalizeHabit({ title })));
+      });
+      if (saved) $('welcome').close();
     });
+    // Escape skips the introduction; everything in it can be set later.
+    $('welcome').addEventListener('close', () => {
+      if (!state.profile.onboarded) update((s) => { s.profile.onboarded = true; });
+    });
+    $('welcome-restore').addEventListener('click', () => $('restore-file-input').click());
 
-    document.getElementById('restore-trigger-btn').addEventListener('click', () => {
-      document.getElementById('restore-file-input').click();
-    });
-    document.getElementById('restore-file-input').addEventListener('change', (e) => {
+    // ---------- Wiring ----------
+    for (const [name, { label }] of Object.entries(VIEWS)) {
+      $('nav').append(h('button', { type: 'button', 'data-view': name, onclick: () => go(name) }, icon(name), h('span', {}, label)));
+    }
+    for (const light of LIGHTS) {
+      $('time-picker').append(h('button', {
+        type: 'button', 'data-light': light, onclick: () => update((s) => { s.settings.light = light; })
+      }, light[0].toUpperCase() + light.slice(1)));
+    }
+    $('prev-day').addEventListener('click', () => showDate(addDays(viewDate, -1)));
+    $('next-day').addEventListener('click', () => showDate(addDays(viewDate, 1)));
+    $('go-today').addEventListener('click', () => showDate(dateKey()));
+    $('word-input').addEventListener('input', (e) => setWord(viewDate.slice(0, 4), e.target.value));
+    $('restore-file-input').addEventListener('change', (e) => {
       restoreFromFile(e.target.files?.[0]);
       e.target.value = '';
     });
-    document.getElementById('export-btn').addEventListener('click', exportPlannerBackup);
-    document.getElementById('banner-export-btn').addEventListener('click', exportPlannerBackup);
-    document.getElementById('banner-snooze-btn').addEventListener('click', () => {
-      const reminder = getBackupReminderState(state);
-      saveState({ ...state, meta: { ...state.meta, dismissedBackupBucket: reminder.bucketKey } });
+    $('banner-export-btn').addEventListener('click', exportPlannerBackup);
+    $('banner-snooze-btn').addEventListener('click', () => update((s) => {
+      s.meta.snoozedUntil = new Date(Date.now() + BACKUP_SNOOZE_DAYS * MS_PER_DAY).toISOString();
+    }));
+
+    // Pick up changes made in another open window instead of overwriting them.
+    window.addEventListener('storage', (e) => {
+      if (e.key !== null && e.key !== STORAGE_KEY) return;
+      const year = state.activeYear;
+      state = ensureYear({ ...loadState(), activeYear: year }, year);
+      render();
     });
-    document.getElementById('add-goal-btn').addEventListener('click', () => {
-      const y = state.activeYear;
-      const next = ensureYear({ ...state }, y);
-      next.years[y] = {
-        ...next.years[y],
-        goals: [...next.years[y].goals, { id: crypto.randomUUID(), title: `${y} Goal`, progress: 0 }]
-      };
-      saveState(next);
-    });
+
+    // Keep "today" and the light correct if the planner stays open past midnight.
+    function checkClock() {
+      const today = dateKey();
+      if (today !== lastToday) {
+        if (viewDate === lastToday) viewDate = today;
+        lastToday = today;
+        render();
+      } else {
+        applyLight();
+        if (view === 'today') $('greeting').textContent = greetingText();
+      }
+    }
+    setInterval(checkClock, 30000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) checkClock(); });
 
     requestPersistentStorage();
     if ('serviceWorker' in navigator && location.protocol === 'https:') {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
+    buildGarden();
     render();
-    if (!state.profile.onboarded) openSetupModal();
+    if (!state.profile.onboarded) openWelcome();
   </script>
 </body>
 </html>
