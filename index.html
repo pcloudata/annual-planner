@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Annual Planner</title>
+
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Annual Planner" />
+  <meta name="theme-color" content="#f5e6e8" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Doto:wght@600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-1: #f5e6e8;
+      --bg-2: #e7efe9;
+      --glass: rgba(255, 255, 255, 0.72);
+      --border: rgba(255, 255, 255, 0.85);
+      --text: #1f2421;
+      --muted: #5b635e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Manrope', system-ui, sans-serif;
+      color: var(--text);
+      background: linear-gradient(135deg, var(--bg-1), var(--bg-2));
+    }
+    h1, h2, h3 { font-family: 'Fraunces', Georgia, serif; margin: 0; }
+    .kpi { font-family: 'Doto', monospace; font-weight: 700; }
+    .app { max-width: 1040px; margin: 0 auto; padding: 24px; display: grid; gap: 16px; }
+    .card {
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 12px 32px rgba(20, 28, 24, 0.08);
+    }
+    .banner {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 14px 18px; border-radius: 16px;
+      background: rgba(255, 250, 235, 0.9); border: 1px solid rgba(180, 130, 40, 0.25);
+    }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    button, select {
+      font: inherit; cursor: pointer; border-radius: 12px; border: 1px solid rgba(0,0,0,0.12);
+      padding: 9px 14px; background: #fff; color: var(--text); font-weight: 600;
+    }
+    button.primary { background: #1f2421; color: #fff; border-color: #1f2421; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 20, 18, 0.45);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal { width: 100%; max-width: 480px; }
+    .field { display: grid; gap: 6px; margin-bottom: 12px; }
+    input { font: inherit; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(0,0,0,0.15); }
+    .muted { color: var(--muted); font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="card row" style="justify-content: space-between;">
+      <div>
+        <h1 id="greeting">Annual Planner</h1>
+        <div class="muted" id="subtitle">Local-first • Stored on this Mac</div>
+      </div>
+      <div class="row">
+        <label class="muted" for="year-select" style="font-weight: 600;">Calendar</label>
+        <select id="year-select" aria-label="Select calendar year"></select>
+        <button id="export-btn" type="button">Export JSON</button>
+        <button id="open-setup-btn" type="button">Set up profile</button>
+      </div>
+    </header>
+
+    <section id="backup-banner" class="banner" hidden>
+      <div id="backup-banner-text"></div>
+      <div class="row">
+        <button id="banner-export-btn" class="primary" type="button">Save JSON copy</button>
+        <button id="banner-snooze-btn" type="button">Remind me later</button>
+      </div>
+    </section>
+
+    <main class="card">
+      <h2 id="active-year-heading">Today</h2>
+      <p class="muted" id="word-display">Word of the year: not set yet</p>
+      <div class="row" style="margin-top: 12px;">
+        <button id="add-goal-btn" type="button">+ Add goal for selected year</button>
+        <span class="muted" id="goals-count">0 goals</span>
+      </div>
+    </main>
+  </div>
+
+  <!-- Set up profile modal -->
+  <div id="setup-modal" class="modal-backdrop" aria-hidden="true">
+    <div class="card modal">
+      <h2 id="setup-modal-title">Set up profile</h2>
+      <p class="muted">Saved locally on your Mac. No account or cloud required.</p>
+      <form id="setup-form">
+        <div class="field">
+          <label for="profile-name">Your name</label>
+          <input id="profile-name" name="name" required placeholder="e.g. Alex" />
+        </div>
+        <div class="field">
+          <label for="profile-year">Calendar year</label>
+          <input id="profile-year" name="year" type="number" min="2024" max="2050" required />
+        </div>
+        <div class="field">
+          <label for="profile-word">Word of the year</label>
+          <input id="profile-word" name="word" placeholder="e.g. Steady" />
+        </div>
+        <div class="row" style="justify-content: space-between; margin-top: 14px;">
+          <button id="restore-trigger-btn" type="button">Restore from JSON backup</button>
+          <button class="primary" type="submit">Save profile</button>
+        </div>
+      </form>
+      <input id="restore-file-input" type="file" accept="application/json,.json" hidden />
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'annual_planner_state_v1';
+    const BACKUP_REMINDER_DAYS = 14;
+    const MS_PER_DAY = 24 * 60 * 60 * 1000;
+    const CURRENT_YEAR = String(new Date().getFullYear());
+
+    const emptyYearBucket = () => ({ word: '', goals: [] });
+
+    const defaultState = () => ({
+      activeYear: CURRENT_YEAR,
+      profile: { name: '', onboarded: false },
+      years: { [CURRENT_YEAR]: emptyYearBucket() },
+      dailyLogs: {}, // keyed by YYYY-MM-DD so entries work across every year
+      visionBoard: [],
+      meta: { lastBackupAt: null, dismissedBackupBucket: null }
+    });
+
+    function ensureYear(s, year) {
+      const y = String(year);
+      if (!s.years[y]) s.years[y] = emptyYearBucket();
+      return s;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        const merged = {
+          ...defaultState(),
+          ...parsed,
+          activeYear: CURRENT_YEAR, // always default to current calendar year on load
+          years: { ...(parsed.years || {}) },
+          meta: { ...defaultState().meta, ...(parsed.meta || {}) }
+        };
+        return ensureYear(merged, CURRENT_YEAR);
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState(next) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      state = next;
+      render();
+    }
+
+    async function requestPersistentStorage() {
+      if (navigator.storage && typeof navigator.storage.persist === 'function') {
+        try { await navigator.storage.persist(); } catch {}
+      }
+    }
+
+    function hasMeaningfulUserData(s) {
+      const hasGoals = Object.values(s.years || {}).some((y) => Array.isArray(y.goals) && y.goals.length > 0);
+      const hasLogs = s.dailyLogs && Object.keys(s.dailyLogs).length > 0;
+      const hasVision = Array.isArray(s.visionBoard) && s.visionBoard.length > 0;
+      return Boolean(s.profile?.onboarded && (hasGoals || hasLogs || hasVision));
+    }
+
+    function getBackupReminderState(s, now = new Date()) {
+      if (!hasMeaningfulUserData(s)) return { show: false, daysSince: null, bucketKey: null };
+      const last = s.meta?.lastBackupAt ? new Date(s.meta.lastBackupAt) : null;
+      const valid = last && !Number.isNaN(last.getTime());
+      const daysSince = valid ? Math.floor((now.getTime() - last.getTime()) / MS_PER_DAY) : null;
+      const bucketKey = valid ? last.toISOString().slice(0, 10) : 'never';
+      const isDue = daysSince === null || daysSince >= BACKUP_REMINDER_DAYS;
+      const dismissed = s.meta?.dismissedBackupBucket === bucketKey;
+      return { show: isDue && !dismissed, daysSince, bucketKey };
+    }
+
+    function exportPlannerBackup() {
+      const exportedAt = new Date().toISOString();
+      const payload = { version: 1, exportedAt, data: state };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `annual-planner-backup-${exportedAt.slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+
+      saveState({
+        ...state,
+        meta: { ...state.meta, lastBackupAt: exportedAt, dismissedBackupBucket: null }
+      });
+    }
+
+    async function restoreFromFile(file) {
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        const candidate = parsed && parsed.data && typeof parsed.data === 'object' ? parsed.data : parsed;
+        if (!candidate || typeof candidate !== 'object' || !candidate.profile) {
+          alert('That file does not look like a valid Annual Planner backup.');
+          return;
+        }
+        if (!confirm('Replace current local planner data with this backup?')) return;
+        const restored = ensureYear({
+          ...defaultState(),
+          ...candidate,
+          activeYear: candidate.activeYear || CURRENT_YEAR,
+          profile: { ...candidate.profile, onboarded: true },
+          years: { ...(candidate.years || {}) },
+          meta: { ...defaultState().meta, ...(candidate.meta || {}) }
+        }, candidate.activeYear || CURRENT_YEAR);
+        saveState(restored);
+        closeSetupModal();
+      } catch {
+        alert('Could not read that JSON file.');
+      }
+    }
+
+    let state = loadState();
+
+    const setupModal = document.getElementById('setup-modal');
+    const yearSelect = document.getElementById('year-select');
+
+    function populateYearOptions() {
+      const existing = Object.keys(state.years);
+      const defaults = [CURRENT_YEAR, String(Number(CURRENT_YEAR) + 1)];
+      const years = Array.from(new Set([...defaults, ...existing])).sort();
+      yearSelect.innerHTML = years
+        .map((y) => `<option value="${y}" ${y === state.activeYear ? 'selected' : ''}>${y}</option>`)
+        .join('');
+    }
+
+    function openSetupModal() {
+      const active = state.years[state.activeYear] || emptyYearBucket();
+      document.getElementById('profile-name').value = state.profile.name || '';
+      document.getElementById('profile-year').value = state.activeYear;
+      document.getElementById('profile-word').value = active.word || '';
+      setupModal.classList.add('open');
+      setupModal.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeSetupModal() {
+      setupModal.classList.remove('open');
+      setupModal.setAttribute('aria-hidden', 'true');
+    }
+
+    function render() {
+      populateYearOptions();
+      const active = state.years[state.activeYear] || emptyYearBucket();
+      const name = state.profile.name?.trim();
+      document.getElementById('greeting').textContent = name ? `Hi, ${name}` : 'Annual Planner';
+      document.getElementById('active-year-heading').textContent = `${state.activeYear} Calendar`;
+      document.getElementById('word-display').textContent =
+        `Word for ${state.activeYear}: ${active.word?.trim() || 'not set yet'}`;
+      document.getElementById('goals-count').textContent = `${active.goals.length} goals in ${state.activeYear}`;
+
+      const reminder = getBackupReminderState(state);
+      const banner = document.getElementById('backup-banner');
+      banner.hidden = !reminder.show;
+      if (reminder.show) {
+        document.getElementById('backup-banner-text').textContent =
+          reminder.daysSince === null
+            ? 'Backup tip: Save a local JSON copy of your planner so you can restore it anytime.'
+            : `It’s been ${reminder.daysSince} days since your last backup — save a JSON copy.`;
+      }
+    }
+
+    yearSelect.addEventListener('change', (e) => {
+      const selectedYear = e.target.value;
+      saveState(ensureYear({ ...state, activeYear: selectedYear }, selectedYear));
+    });
+
+    document.getElementById('open-setup-btn').addEventListener('click', openSetupModal);
+    document.getElementById('setup-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const selectedYear = String(document.getElementById('profile-year').value || CURRENT_YEAR);
+      const word = document.getElementById('profile-word').value.trim();
+      const next = ensureYear({
+        ...state,
+        activeYear: selectedYear,
+        profile: {
+          ...state.profile,
+          name: document.getElementById('profile-name').value.trim(),
+          onboarded: true
+        }
+      }, selectedYear);
+      next.years[selectedYear] = { ...next.years[selectedYear], word };
+      saveState(next);
+      closeSetupModal();
+    });
+
+    document.getElementById('restore-trigger-btn').addEventListener('click', () => {
+      document.getElementById('restore-file-input').click();
+    });
+    document.getElementById('restore-file-input').addEventListener('change', (e) => {
+      restoreFromFile(e.target.files?.[0]);
+      e.target.value = '';
+    });
+    document.getElementById('export-btn').addEventListener('click', exportPlannerBackup);
+    document.getElementById('banner-export-btn').addEventListener('click', exportPlannerBackup);
+    document.getElementById('banner-snooze-btn').addEventListener('click', () => {
+      const reminder = getBackupReminderState(state);
+      saveState({ ...state, meta: { ...state.meta, dismissedBackupBucket: reminder.bucketKey } });
+    });
+    document.getElementById('add-goal-btn').addEventListener('click', () => {
+      const y = state.activeYear;
+      const next = ensureYear({ ...state }, y);
+      next.years[y] = {
+        ...next.years[y],
+        goals: [...next.years[y].goals, { id: crypto.randomUUID(), title: `${y} Goal`, progress: 0 }]
+      };
+      saveState(next);
+    });
+
+    requestPersistentStorage();
+    if ('serviceWorker' in navigator && location.protocol === 'https:') {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+    render();
+    if (!state.profile.onboarded) openSetupModal();
+  </script>
+</body>
+</html>
