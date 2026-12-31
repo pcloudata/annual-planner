@@ -1,6 +1,6 @@
 # Annual Planner
 
-A calm, local-first, multi-year personal planner designed for GitHub Pages and standalone Mac Dock use. No accounts, no backend, no database, and no Apple Developer account required—your data stays on your machine.
+A calm, local-first, multi-year personal planner designed for GitHub Pages and standalone Mac Dock use. Finish what you plan for the day and your garden grows. No accounts, no backend, no database, and no Apple Developer account required—your data stays on your machine.
 
 ## Install on Mac (Safari Add to Dock)
 
@@ -10,20 +10,28 @@ A calm, local-first, multi-year personal planner designed for GitHub Pages and s
 
 > **Chrome / Edge / Arc users:** Use the browser's **Install App** option from the address bar or menu.
 
-## First-Time Setup & Multi-Year Calendars
+## What's Inside
 
-- **Set up profile:** On first launch, enter your name, pick a calendar year, and optionally set a **Word of the year**. You can reopen **Set up profile** anytime to update these details.
-- **Defaults to the current year:** Every launch opens the current calendar year automatically.
-- **Switch calendars:** Use the **Calendar** dropdown in the header to move between years (for example, `2026`, `2027`, or `2028`) while keeping goals and words scoped to each year.
+- **Today:** A top priority, to-dos, habits, a note, mood and water for each day. Use the arrows to look back or plan ahead.
+- **The garden:** Your priority, to-dos and habits make flowers bloom as you finish them. Finish everything and the day is a **full bloom**, which adds a small flower to the hill for the rest of that month.
+- **Garden light:** The scene and colors follow the time of day, or pick Dawn, Day, Sunset or Night yourself.
+- **Goals:** Goals for each year, broken into small steps, plus your **Word of the year**.
+- **Habits:** Tick off the last 7 days, choose which days a habit repeats on, and see this month's count. Removing a habit keeps its history on earlier days.
+- **Setup:** Your name, backup and restore.
+
+### Multiple years
+
+Goals and words are kept separately for each year. Use the **Year** dropdown on **Goals** to switch (for example, `2026`, `2027`, or `2028`). Every launch starts on the current calendar year.
 
 ## Local Storage & Backup Safety Net
 
 Because there is no cloud backend, everything is stored locally in your browser/Web App storage on your Mac:
 
 - **Persistent storage request:** The app asks the browser for persistent storage on startup to reduce automatic eviction under disk pressure.
-- **14-day backup reminder:** After you save meaningful planner data, a quiet banner on **Today** reminds you every 14 days to export a JSON copy (with a **Remind me later** snooze option).
-- **Export JSON:** Click **Export JSON** anytime to download `annual-planner-backup-YYYY-MM-DD.json` (save it to iCloud Drive, an external drive, or `Documents` for off-device safety).
-- **Restore from JSON:** Open **Set up profile → Restore from JSON backup** to load a previous backup file on a new Mac or after clearing site data.
+- **14-day backup reminder:** After you save meaningful planner data, a quiet banner on **Today** reminds you every 14 days to save a backup (**Remind me later** hides it for 3 days).
+- **Save a backup:** Click **Setup → Save a backup** anytime to download `annual-planner-backup-YYYY-MM-DD.json` (save it to iCloud Drive, an external drive, or `Documents` for off-device safety).
+- **Open a backup:** Click **Setup → Open a backup** to load a backup file on a new device or after clearing site data. It replaces what's in the planner on that device.
+- **Nothing is shared:** The fonts are bundled, so the app contacts only the site hosting it, and your planner data is never sent anywhere.
 
 ## Repository Files
 
@@ -31,8 +39,9 @@ Because there is no cloud backend, everything is stored locally in your browser/
 annual-planner/
 ├── index.html      # Complete app (UI, styles, JS, local storage + backup safety net)
 ├── manifest.json   # PWA metadata ("Annual Planner")
-├── sw.js           # Optional offline shell cache
-├── icon.svg        # 512×512 source icon
+├── sw.js           # Loads the latest version online, saved copy offline
 ├── icon.png        # 512×512 PNG Dock / Home Screen icon
+├── fonts/          # Fraunces and Manrope, with their SIL Open Font Licenses
 ├── README.md       # This guide
 └── .nojekyll       # Prevents Jekyll processing on GitHub Pages
+```
